@@ -34,16 +34,20 @@
                 {% else %}
                     <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="School Logo" class="gs-logo">
                 {% endif %}
-                <div>
-                    <div class="lh-sm fs-6 fs-md-5 text-nowrap">
+                <div style="min-width: 0;">
+                    <div class="lh-sm fs-6 fs-md-5 text-uppercase text-truncate">
                         {% if ui_lang == 'hi' %}
                             {{ school_profile.name_hi|default:"यू एस पब्लिक स्कूल" }}
                         {% else %}
-                            {{ school_profile.name|default:"US Public School" }}
+                            U S PUBLIC SCHOOL
                         {% endif %}
                     </div>
-                    <small class="fw-normal opacity-75 d-block" style="font-size: 0.72rem;">
-                        School ERP
+                    <small class="fw-normal opacity-75 d-block text-truncate" style="font-size: 0.68rem;">
+                        {% if ui_lang == 'hi' %}
+                            मंगलपुर गुदरिया, प. चंपारण • निदेशक: श्री मनमोहन ओझा
+                        {% else %}
+                            Mangalpur Gudaria, W. Champaran • Director: Mr. Manmohan Ojha
+                        {% endif %}
                     </small>
                 </div>
             </a>
