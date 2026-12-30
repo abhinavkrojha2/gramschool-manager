@@ -34,7 +34,7 @@
             </div>
         </a>
 
-        <div class="d-flex align-items-center gap-2 ms-auto">
+        <div class="d-flex align-items-center gap-1 gap-sm-2 ms-auto flex-shrink-0">
             <div class="btn-group btn-group-sm d-inline-flex d-lg-none usps-lang-mobile" role="group" aria-label="Mobile language switch">
                 <a href="{% url 'core:switch_language' 'en' %}?next={{ request.path }}"
                    class="btn {% if ui_lang != 'hi' %}btn-primary fw-bold{% else %}btn-outline-primary{% endif %}">
@@ -45,6 +45,10 @@
                     हिं
                 </a>
             </div>
+
+            <a href="{% url 'core:login' %}" class="btn usps-btn-primary btn-sm d-inline-flex d-lg-none usps-erp-mobile" aria-label="Staff ERP Login">
+                <i class="bi bi-shield-lock me-1"></i><span>{% if ui_lang == 'hi' %}लॉगिन{% else %}ERP{% endif %}</span>
+            </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
                     aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
