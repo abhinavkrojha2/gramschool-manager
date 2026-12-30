@@ -41,7 +41,7 @@
 {% block content %}
 <!-- C. Welcome & Director's Message -->
 <section id="welcome-section" class="py-4 py-md-5">
-    <div class="row g-5 align-items-center">
+    <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-6">
             <div class="usps-photo-frame usps-photo-welcome shadow-sm">
                 {% if ws.about_image %}
@@ -76,30 +76,30 @@
 </section>
 
 <!-- F. Verified School Highlights Band -->
-<section class="usps-navy-band rounded-3 p-3 p-sm-4 p-md-5 my-4">
+<section class="usps-navy-band rounded-3 p-4 p-md-5 my-4 my-md-5">
     <div class="row text-center g-3 g-md-4">
-        <div class="col-6 col-md-3 usps-highlight-item">
-            <div class="display-6 fw-bold">1 – 8</div>
+        <div class="col-6 col-md-3 usps-highlight-item py-2">
+            <div class="h2 fw-bold mb-1">1 – 8</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}कक्षाएं (एकल सेक्शन){% else %}Classes (No Separate Sections){% endif %}</div>
         </div>
-        <div class="col-6 col-md-3 usps-highlight-item">
-            <div class="display-6 fw-bold">2</div>
+        <div class="col-6 col-md-3 usps-highlight-item py-2">
+            <div class="h2 fw-bold mb-1">2</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}हिन्दी एवं अंग्रेजी माध्यम{% else %}Hindi &amp; English Medium{% endif %}</div>
         </div>
-        <div class="col-6 col-md-3 usps-highlight-item">
-            <div class="display-6 fw-bold">15</div>
+        <div class="col-6 col-md-3 usps-highlight-item py-2">
+            <div class="h2 fw-bold mb-1">15</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}शिक्षक (~200 छात्र){% else %}Teachers (~200 Students){% endif %}</div>
         </div>
-        <div class="col-6 col-md-3 usps-highlight-item">
-            <div class="display-6 fw-bold">4</div>
+        <div class="col-6 col-md-3 usps-highlight-item py-2">
+            <div class="h2 fw-bold mb-1">4</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}वार्षिक परीक्षाएं{% else %}Exams per Academic Year{% endif %}</div>
         </div>
     </div>
 </section>
 
 <!-- D. Academics (Classes 1 to 8) -->
-<section class="py-5 border-bottom">
-    <div class="row g-5 align-items-center">
+<section class="py-4 py-md-5 border-bottom">
+    <div class="row g-4 g-lg-5 align-items-center">
         <div class="col-lg-6 order-lg-2">
             <div class="usps-photo-frame usps-photo-academics shadow-sm">
                 <img src="{% static 'images/website/photos/study-reading.jpg' %}" alt="Illustrative study and reading photograph" loading="lazy">
@@ -241,8 +241,8 @@
 {% endif %}
 
 <!-- H & I. Latest Notices & Admission Enquiry -->
-<section class="py-5">
-    <div class="row g-5">
+<section class="py-4 py-md-5">
+    <div class="row g-4 g-lg-5">
         {% if ws.show_notices_section %}
         <div class="col-lg-7">
             <div class="d-flex justify-content-between align-items-center mb-3">

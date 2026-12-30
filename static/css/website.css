@@ -253,33 +253,65 @@ body {
     }
 }
 
+.usps-lang-mobile .btn {
+    min-height: 36px;
+    padding: 0.25rem 0.55rem;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.navbar-toggler {
+    min-height: 40px;
+    min-width: 44px;
+    padding: 0.35rem 0.55rem;
+    border-color: var(--usps-border);
+}
+
+@media (max-width: 991.98px) {
+    .navbar-brand {
+        max-width: calc(100% - 145px);
+    }
+}
+
 @media (max-width: 575.98px) {
+    body {
+        line-height: 1.7;
+    }
     .usps-hero-banner {
-        min-height: 350px;
+        min-height: 370px;
+    }
+    .usps-hero-content {
+        padding-top: 2.5rem !important;
+        padding-bottom: 2.5rem !important;
     }
     .usps-hero-banner h1.display-4 {
-        font-size: 1.75rem;
-        line-height: 1.25;
+        font-size: 1.7rem;
+        line-height: 1.28;
+        margin-bottom: 0.85rem !important;
     }
     .usps-hero-banner .fs-5 {
-        font-size: 1rem !important;
+        font-size: 0.98rem !important;
+        line-height: 1.6;
+        margin-bottom: 1.5rem !important;
     }
     .usps-hero-actions .btn {
         width: 100%;
     }
     .usps-photo-welcome,
-    .usps-photo-academics {
-        height: 230px;
-    }
+    .usps-photo-academics,
     .usps-photo-env {
-        height: 220px;
+        height: auto;
+        aspect-ratio: 16 / 10;
     }
     .usps-photo-gallery,
     .usps-photo-gallery-placeholder {
-        height: 155px;
+        height: auto;
+        aspect-ratio: 4 / 3;
     }
     .usps-nav-link {
-        padding: 0.65rem 0.75rem !important;
+        padding: 0.7rem 0.85rem !important;
         min-height: 44px;
         display: flex;
         align-items: center;
