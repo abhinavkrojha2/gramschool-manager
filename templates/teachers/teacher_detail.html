@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ teacher.full_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <span class="badge bg-primary-subtle text-primary mb-1 px-3 py-2">{{ teacher.employee_code }}</span>
+        <h1 class="h3 fw-bold text-primary mb-0">{{ teacher.full_name }}</h1>
+    </div>
+    <div class="d-flex gap-2">
+        {% if can_manage %}
+        <a href="{% url 'teachers:edit' teacher.pk %}" class="btn btn-primary gs-btn-lg">
+            <i class="bi bi-pencil-square me-1"></i>
+            {% if ui_lang == 'hi' %}संपादित करें{% else %}Edit Record{% endif %}
+        </a>
+        {% endif %}
+        <a href="{% url 'teachers:list' %}" class="btn btn-outline-primary gs-btn-lg">
+            <i class="bi bi-arrow-left me-1"></i>
+            {% if ui_lang == 'hi' %}शिक्षक सूची{% else %}Back to List{% endif %}
+        </a>
+    </div>
+</div>
+
+<div class="gs-card p-4">
+    <table class="table table-borderless mb-0">
+        <tbody>
+            <tr>
+                <th class="text-muted" style="width: 30%;">{% if ui_lang == 'hi' %}विषय{% else %}Subject Specialization{% endif %}</th>
+                <td class="fw-semibold">{{ teacher.subject_specialization }}</td>
+            </tr>
+            <tr>
+                <th class="text-muted">{% if ui_lang == 'hi' %}योग्यता{% else %}Qualification{% endif %}</th>
+                <td>{{ teacher.qualification|default:"—" }}</td>
+            </tr>
+            <tr>
+                <th class="text-muted">{% if ui_lang == 'hi' %}आवंटित कक्षाएं{% else %}Assigned Classes{% endif %}</th>
+                <td>
+                    {% for cls in teacher.assigned_classes.all %}
+                        <span class="badge bg-primary me-1">{{ cls.name_en }} ({{ cls.name_hi }})</span>
+                    {% empty %}
+                        <span class="text-muted">—</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            <tr>
+                <th class="text-muted">{% if ui_lang == 'hi' %}मोबाइल{% else %}Phone{% endif %}</th>
+                <td class="fw-semibold">{{ teacher.phone }}</td>
+            </tr>
+            <tr>
+                <th class="text-muted">{% if ui_lang == 'hi' %}कार्यग्रहण तिथि{% else %}Joining Date{% endif %}</th>
+                <td>{{ teacher.joining_date }}</td>
+            </tr>
+            <tr>
+                <th class="text-muted">{% if ui_lang == 'hi' %}स्थिति{% else %}Status{% endif %}</th>
+                <td>
+                    {% if teacher.is_active %}
+                        <span class="badge bg-success">{% if ui_lang == 'hi' %}सक्रिय{% else %}Active{% endif %}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{% if ui_lang == 'hi' %}निष्क्रिय{% else %}Inactive{% endif %}</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}

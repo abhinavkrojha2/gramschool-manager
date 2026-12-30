@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}विद्यालय रिपोर्ट{% else %}School Reports{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-graph-up-arrow me-2"></i>
+            {% if ui_lang == 'hi' %}विद्यालय सारांश एवं रिपोर्ट{% else %}School Dashboard & Summary Reports{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {{ profile.name }} &bull; {{ today }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if user.is_principal %}
+        <a href="{% url 'core:backup_db' %}" class="btn btn-primary gs-btn-lg">
+            <i class="bi bi-database-down me-1"></i>{% if ui_lang == 'hi' %}डेटाबेस बैकअप{% else %}Download DB Backup{% endif %}
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-outline-primary gs-btn-lg" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i>{% if ui_lang == 'hi' %}प्रिंट रिपोर्ट{% else %}Print Summary{% endif %}
+        </button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}कुल सक्रिय छात्र{% else %}Active Students{% endif %}</small>
+            <strong class="fs-3 text-primary">{{ total_students }}</strong>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}सक्रिय शिक्षक{% else %}Active Teachers{% endif %}</small>
+            <strong class="fs-3 text-primary">{{ total_teachers }}</strong>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}आज की उपस्थिति{% else %}Today Present / Marked{% endif %}</small>
+            <strong class="fs-3 text-success">{{ attendance_today.present|default:0 }} / {{ attendance_today.total|default:0 }}</strong>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}कुल शुल्क संग्रह{% else %}Total Fee Collected{% endif %}</small>
+            <strong class="fs-3 text-success">₹{{ fee_summary.total|default:0 }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="gs-card p-4 h-100">
+            <h2 class="h5 fw-bold text-primary mb-3">
+                {% if ui_lang == 'hi' %}कक्षा-वार छात्र संख्या (1–8){% else %}Class-wise Student Strength (Classes 1–8){% endif %}
+            </h2>
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>{% if ui_lang == 'hi' %}कक्षा{% else %}Class{% endif %}</th>
+                        <th class="text-end">{% if ui_lang == 'hi' %}सक्रिय छात्र{% else %}Active Students{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in class_strength %}
+                    <tr>
+                        <td class="fw-semibold">{{ c.name_en }} ({{ c.name_hi }})</td>
+                        <td class="text-end fw-bold text-primary">{{ c.student_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="gs-card p-4 h-100">
+            <h2 class="h5 fw-bold text-primary mb-3">
+                {% if ui_lang == 'hi' %}शुल्क संग्रह विवरण{% else %}Fee Collection Breakdown{% endif %}
+            </h2>
+            <table class="table table-borderless mb-0">
+                <tbody>
+                    <tr>
+                        <th class="text-muted">{% if ui_lang == 'hi' %}मासिक शुल्क{% else %}Monthly Tuition Fees{% endif %}</th>
+                        <td class="text-end fw-bold">₹{{ fee_summary.monthly|default:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">{% if ui_lang == 'hi' %}प्रवेश शुल्क{% else %}Admission Fees{% endif %}</th>
+                        <td class="text-end fw-bold">₹{{ fee_summary.admission|default:0 }}</td>
+                    </tr>
+                    <tr class="border-top">
+                        <th class="fs-5 text-primary">{% if ui_lang == 'hi' %}कुल संग्रह{% else %}Grand Total{% endif %}</th>
+                        <td class="text-end fs-5 fw-bold text-success">₹{{ fee_summary.total|default:0 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

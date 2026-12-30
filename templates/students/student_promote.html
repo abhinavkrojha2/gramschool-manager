@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}कक्षा पदोन्नति{% else %}Promote Students{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-arrow-up-circle-fill me-2"></i>
+            {% if ui_lang == 'hi' %}वार्षिक कक्षा पदोन्नति{% else %}End-of-Year Class Promotion{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if to_class %}
+                Promote students from <strong>{{ from_class.name_en }}</strong> to <strong>{{ to_class.name_en }}</strong>
+            {% elif from_class %}
+                Graduate <strong>{{ from_class.name_en }}</strong> students (marks as Inactive / Passed Out)
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'students:list' %}" class="btn btn-outline-primary gs-btn-lg">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}छात्र सूची{% else %}Back to Students{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="from_class" class="form-label fw-semibold">{% if ui_lang == 'hi' %}वर्तमान कक्षा चुनें{% else %}Select Current Class{% endif %}</label>
+            <select id="from_class" name="from_class" class="form-select form-select-lg" onchange="this.form.submit()">
+                {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if from_class and from_class.id == cls.id %}selected{% endif %}>
+                        {{ cls.name_en }} ({{ cls.name_hi }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="from_class" value="{{ from_class.id }}">
+
+    <div class="gs-card overflow-hidden">
+        <div class="p-3 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <label for="new_academic_year" class="fw-semibold me-2">Target Academic Session:</label>
+                <input type="text" id="new_academic_year" name="new_academic_year" value="{{ default_year }}" class="form-control d-inline-block w-auto">
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="document.querySelectorAll('.promote-check').forEach(c => c.checked = true)">
+                Select All
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 50px;"></th>
+                        <th>Adm. No.</th>
+                        <th>Roll</th>
+                        <th>Student Name</th>
+                        <th>Father's Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input promote-check" name="student_ids" value="{{ s.id }}" checked>
+                        </td>
+                        <td class="fw-semibold text-primary">{{ s.admission_number }}</td>
+                        <td>#{{ s.roll_number }}</td>
+                        <td class="fw-semibold">{{ s.full_name }}</td>
+                        <td>{{ s.father_name }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">No active students in this class.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if students %}
+        <div class="p-3 bg-light border-top text-end">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-check-circle me-2"></i>
+                {% if to_class %}
+                    Promote Selected to {{ to_class.name_en }}
+                {% else %}
+                    Mark Selected Class 8 as Graduated
+                {% endif %}
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</form>
+{% endblock %}

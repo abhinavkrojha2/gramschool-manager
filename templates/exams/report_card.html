@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Report Card — {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<style>
+@media print {
+    nav, footer, .no-print {
+        display: none !important;
+    }
+    body {
+        background: #ffffff !important;
+    }
+    .gs-card {
+        border: 2px solid #0d47a1 !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="{% url 'exams:results' exam.id %}?class_id={{ student.school_class_id }}" class="btn btn-outline-primary gs-btn-lg">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}परिणाम सूची{% else %}Back to Results{% endif %}
+    </a>
+    <button type="button" class="btn btn-primary gs-btn-lg" onclick="window.print()">
+        <i class="bi bi-printer-fill me-2"></i>
+        {% if ui_lang == 'hi' %}रिपोर्ट कार्ड प्रिंट करें{% else %}Print Report Card{% endif %}
+    </button>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-9">
+        <div class="gs-card p-4 p-md-5">
+            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="U S Public School" width="72" height="72">
+                    <div>
+                        <h1 class="h3 fw-bold text-primary mb-0">{{ school_profile.name|default:"U S Public School" }}</h1>
+                        <div class="small text-muted">{{ school_profile.address }} — {{ school_profile.pin_code }}</div>
+                        <div class="small fw-semibold text-primary">Director: {{ school_profile.director_name|default:"Mr. Manmohan Ojha" }}</div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6 px-3 py-2">PROGRESS REPORT CARD</span>
+                    <div class="small fw-semibold mt-1">{{ exam.name_en }} ({{ exam.academic_year }})</div>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-4 bg-light p-3 rounded border">
+                <div class="col-md-6"><strong>Student Name:</strong> {{ student.full_name }}</div>
+                <div class="col-md-6"><strong>Admission No.:</strong> {{ student.admission_number }}</div>
+                <div class="col-md-6"><strong>Father's Name:</strong> {{ student.father_name }}</div>
+                <div class="col-md-6"><strong>Class &amp; Roll No.:</strong> {{ student.school_class.name_en }} (Roll #{{ student.roll_number }})</div>
+            </div>
+
+            <table class="table table-bordered align-middle mb-4">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Subject / विषय</th>
+                        <th class="text-center">Max Marks</th>
+                        <th class="text-center">Pass Marks</th>
+                        <th class="text-center">Marks Obtained</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td class="fw-semibold">{{ row.subject.name_en }} ({{ row.subject.name_hi }})</td>
+                        <td class="text-center">{{ row.subject.max_marks }}</td>
+                        <td class="text-center">{{ row.subject.pass_marks }}</td>
+                        <td class="text-center fw-bold">{{ row.obtained|default:"—" }}</td>
+                        <td class="text-center">
+                            {% if row.is_pass is True %}
+                                <span class="badge bg-success">PASS</span>
+                            {% elif row.is_pass is False %}
+                                <span class="badge bg-danger">FAIL</span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td>Grand Total / कुल योग</td>
+                        <td class="text-center">{{ total_max }}</td>
+                        <td class="text-center">—</td>
+                        <td class="text-center text-primary fs-5">{{ total_obtained }}</td>
+                        <td class="text-center">
+                            {{ percentage }}% &bull; Grade: {{ grade }} &bull;
+                            <span class="{% if overall_status == 'PASS' %}text-success{% else %}text-danger{% endif %}">{{ overall_status }}</span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="d-flex justify-content-between pt-5 mt-4">
+                <div class="text-center" style="min-width: 170px;">
+                    <div class="border-top border-dark pt-1 small fw-semibold">Class Teacher</div>
+                </div>
+                <div class="text-center" style="min-width: 170px;">
+                    <div class="border-top border-dark pt-1 small fw-semibold">Parent / Guardian</div>
+                </div>
+                <div class="text-center" style="min-width: 170px;">
+                    <div class="border-top border-dark pt-1 small fw-semibold">Principal / Director</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

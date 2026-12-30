@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}उपस्थिति रिपोर्ट{% else %}Attendance Report{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi bi-file-earmark-bar-graph me-2"></i>
+        {% if ui_lang == 'hi' %}दैनिक उपस्थिति रिपोर्ट{% else %}Daily Attendance Report{% endif %}
+    </h1>
+    <a href="{% url 'attendance:mark' %}?date={{ selected_date|date:'Y-m-d' }}{% if selected_class %}&class_id={{ selected_class.id }}{% endif %}" class="btn btn-primary gs-btn-lg">
+        <i class="bi bi-pencil-square me-1"></i>
+        {% if ui_lang == 'hi' %}उपस्थिति दर्ज करें{% else %}Mark Attendance{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-5">
+            <label for="class_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}कक्षा{% else %}Class{% endif %}</label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg">
+                <option value="">{% if ui_lang == 'hi' %}सभी अनुमत कक्षाएं{% else %}All Allowed Classes{% endif %}</option>
+                {% for cls in allowed_classes %}
+                    <option value="{{ cls.id }}" {% if selected_class and selected_class.id == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="date" class="form-label fw-semibold">{% if ui_lang == 'hi' %}तिथि{% else %}Date{% endif %}</label>
+            <input type="date" id="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control form-control-lg">
+        </div>
+        <div class="col-12 col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary gs-btn-lg">
+                <i class="bi bi-search me-1"></i>{% if ui_lang == 'hi' %}देखें{% else %}View Report{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}कुल दर्ज{% else %}Total Marked{% endif %}</small>
+            <strong class="fs-3 text-primary">{{ summary.total|default:0 }}</strong>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}उपस्थित{% else %}Present{% endif %}</small>
+            <strong class="fs-3 text-success">{{ summary.present|default:0 }}</strong>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}अनुपस्थित{% else %}Absent{% endif %}</small>
+            <strong class="fs-3 text-danger">{{ summary.absent|default:0 }}</strong>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}अवकाश{% else %}On Leave{% endif %}</small>
+            <strong class="fs-3 text-warning">{{ summary.leave|default:0 }}</strong>
+        </div>
+    </div>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% if ui_lang == 'hi' %}कक्षा / रोल{% else %}Class / Roll{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}छात्र का नाम{% else %}Student Name{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}स्थिति{% else %}Status{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}टिप्पणी{% else %}Remarks{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}दर्जकर्ता{% else %}Marked By{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in records %}
+                <tr>
+                    <td>
+                        {% if ui_lang == 'hi' %}{{ rec.school_class.name_hi }}{% else %}{{ rec.school_class.name_en }}{% endif %}
+                        <span class="badge bg-light text-dark border ms-1">#{{ rec.student.roll_number }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ rec.student.full_name }}</td>
+                    <td>
+                        {% if rec.status == 'P' %}
+                            <span class="badge bg-success">{% if ui_lang == 'hi' %}उपस्थित{% else %}Present{% endif %}</span>
+                        {% elif rec.status == 'A' %}
+                            <span class="badge bg-danger">{% if ui_lang == 'hi' %}अनुपस्थित{% else %}Absent{% endif %}</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">{% if ui_lang == 'hi' %}अवकाश{% else %}Leave{% endif %}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ rec.remarks|default:"—" }}</td>
+                    <td class="small text-muted">{{ rec.marked_by.get_full_name|default:rec.marked_by.username }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        {% if ui_lang == 'hi' %}इस तिथि के लिए कोई उपस्थिति दर्ज नहीं है।{% else %}No attendance records found for this date.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="gs-card p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-md-8">
+            <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-2">
+                <i class="bi bi-shield-check me-1"></i>
+                {{ user.get_role_display }}
+            </span>
+            <h1 class="h3 fw-bold mb-1">
+                {% if ui_lang == 'hi' %}
+                    स्वागत है, {{ user.get_full_name|default:user.username }}
+                {% else %}
+                    Welcome, {{ user.get_full_name|default:user.username }}
+                {% endif %}
+            </h1>
+            <p class="text-muted mb-1">
+                {% if ui_lang == 'hi' %}
+                    {{ profile.name_hi }} — {{ profile.address_hi }} (पिन: {{ profile.pin_code }})
+                {% else %}
+                    {{ profile.name }} — {{ profile.address }} (PIN: {{ profile.pin_code }})
+                {% endif %}
+            </p>
+            <p class="mb-0 small fw-semibold text-primary">
+                <i class="bi bi-award-fill me-1"></i>
+                {% if ui_lang == 'hi' %}
+                    विद्यालय निदेशक: {{ profile.director_name_hi }}
+                {% else %}
+                    Director of School: {{ profile.director_name }}
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="d-inline-block text-start bg-light border rounded-3 px-3 py-2">
+                <small class="text-muted d-block">
+                    {% if ui_lang == 'hi' %}शैक्षणिक सत्र{% else %}Academic Session{% endif %}
+                </small>
+                <strong class="text-primary fs-5">{{ profile.current_academic_year }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}कक्षाएं{% else %}Classes{% endif %}</small>
+            <strong class="fs-4 text-primary">{{ profile.class_from }} – {{ profile.class_to }}</strong>
+            <small class="d-block text-muted">
+                {% if ui_lang == 'hi' %}कोई अलग सेक्शन नहीं{% else %}No separate sections{% endif %}
+            </small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}पंजीकृत छात्र{% else %}Active Students{% endif %}</small>
+            <strong class="fs-4 text-primary">{{ active_students_count }}</strong>
+            <small class="d-block text-muted">{% if ui_lang == 'hi' %}लक्ष्य ~{{ profile.approx_students }}{% else %}Capacity ~{{ profile.approx_students }}{% endif %}</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}सक्रिय शिक्षक{% else %}Active Teachers{% endif %}</small>
+            <strong class="fs-4 text-primary">{{ active_teachers_count }}</strong>
+            <small class="d-block text-muted">{% if ui_lang == 'hi' %}हिन्दी एवं अंग्रेजी माध्यम{% else %}{{ profile.medium }}{% endif %}</small>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="gs-card p-3">
+            <small class="text-muted d-block">{% if ui_lang == 'hi' %}वार्षिक परीक्षाएं{% else %}Annual Exams{% endif %}</small>
+            <strong class="fs-4 text-primary">{{ profile.exams_per_year }}</strong>
+            <small class="d-block text-muted">{% if ui_lang == 'hi' %}प्रति शैक्षणिक वर्ष{% else %}Per academic year{% endif %}</small>
+        </div>
+    </div>
+</div>
+
+{% if fee_overview %}
+<div class="gs-card p-4 mb-4 border-primary">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold text-primary mb-0">
+                <i class="bi bi-cash-coin me-2"></i>
+                {% if ui_lang == 'hi' %}
+                    शुल्क संग्रह स्थिति ({{ fee_overview.month_label }}) — निदेशक एवं प्रधानाचार्य
+                {% else %}
+                    Fee Collection Overview ({{ fee_overview.month_label }}) — Director &amp; Principal
+                {% endif %}
+            </h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'fees:due' %}" class="btn btn-sm btn-outline-danger fw-semibold">
+                {% if ui_lang == 'hi' %}बकाया सूची{% else %}View Due List{% endif %}
+            </a>
+            <a href="{% url 'fees:list' %}" class="btn btn-sm btn-primary fw-semibold">
+                {% if ui_lang == 'hi' %}सभी रसीदें{% else %}All Receipts{% endif %}
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <small class="text-muted d-block">
+                    {% if ui_lang == 'hi' %}कुल मासिक अपेक्षित शुल्क{% else %}Total Monthly Expected{% endif %}
+                </small>
+                <strong class="fs-4 text-primary">₹{{ fee_overview.monthly_expected }}</strong>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <small class="text-muted d-block">
+                    {% if ui_lang == 'hi' %}इस माह जमा हुआ{% else %}Collected This Month{% endif %}
+                </small>
+                <strong class="fs-4 text-success">₹{{ fee_overview.monthly_collected }}</strong>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <small class="text-muted d-block">
+                    {% if ui_lang == 'hi' %}बाकी / बकाया (Pending){% else %}Remaining / Pending{% endif %}
+                </small>
+                <strong class="fs-4 text-danger">₹{{ fee_overview.monthly_pending }}</strong>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 bg-light rounded-3 border h-100">
+                <small class="text-muted d-block">
+                    {% if ui_lang == 'hi' %}अब तक कुल संग्रह (सभी){% else %}Total Collected (Overall){% endif %}
+                </small>
+                <strong class="fs-4 text-dark">₹{{ fee_overview.total_collected_all }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="progress" style="height: 12px;">
+        <div class="progress-bar bg-success" role="progressbar"
+             style="width: {{ fee_overview.collection_pct }}%;"
+             aria-valuenow="{{ fee_overview.collection_pct }}" aria-valuemin="0" aria-valuemax="100">
+        </div>
+    </div>
+    <small class="text-muted mt-1 d-block">
+        {% if ui_lang == 'hi' %}
+            मासिक शुल्क वसूली: <strong>{{ fee_overview.collection_pct }}%</strong> पूर्ण
+        {% else %}
+            Monthly fee collection progress: <strong>{{ fee_overview.collection_pct }}%</strong>
+        {% endif %}
+    </small>
+</div>
+{% endif %}
+
+<h2 class="h5 fw-bold text-primary mb-3">
+    {% if ui_lang == 'hi' %}मॉड्यूल अवलोकन{% else %}Modules Overview{% endif %}
+</h2>
+
+<div class="row g-3">
+    {% for mod in modules %}
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="gs-icon-box">
+                        <i class="bi {{ mod.icon }}"></i>
+                    </span>
+                    <span class="badge {% if mod.phase == 'Active' %}bg-success-subtle text-success{% else %}bg-primary-subtle text-primary{% endif %}">
+                        {{ mod.phase }}
+                    </span>
+                </div>
+                <h3 class="h5 fw-bold mb-2">
+                    {% if ui_lang == 'hi' %}{{ mod.title_hi }}{% else %}{{ mod.title_en }}{% endif %}
+                </h3>
+                <p class="text-muted small mb-3">
+                    {% if ui_lang == 'hi' %}{{ mod.desc_hi }}{% else %}{{ mod.desc_en }}{% endif %}
+                </p>
+            </div>
+            {% if mod.url_name %}
+                <a href="{% url mod.url_name %}" class="btn btn-primary gs-btn-lg w-100">
+                    {% if ui_lang == 'hi' %}खोलें{% else %}Open{% endif %}
+                </a>
+            {% else %}
+                <button type="button" class="btn btn-outline-primary gs-btn-lg w-100" disabled>
+                    {% if ui_lang == 'hi' %}आगामी चरण{% else %}Planned Module{% endif %}
+                </button>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

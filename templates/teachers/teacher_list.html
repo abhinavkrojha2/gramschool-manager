@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}शिक्षक सूची{% else %}Teachers{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-person-workspace me-2"></i>
+            {% if ui_lang == 'hi' %}शिक्षक प्रबंधन{% else %}Teacher Management{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if ui_lang == 'hi' %}
+                कुल शिक्षक: <strong>{{ total_count }}</strong>
+            {% else %}
+                Showing <strong>{{ total_count }}</strong> teacher(s)
+            {% endif %}
+        </p>
+    </div>
+
+    {% if can_manage %}
+    <a href="{% url 'teachers:add' %}" class="btn btn-primary gs-btn-lg">
+        <i class="bi bi-person-plus-fill me-2"></i>
+        {% if ui_lang == 'hi' %}नया शिक्षक जोड़ें{% else %}Add Teacher{% endif %}
+    </a>
+    {% endif %}
+</div>
+
+<div class="gs-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-5">
+            <label for="q" class="form-label fw-semibold">
+                {% if ui_lang == 'hi' %}खोजें (नाम, कोड, विषय, फ़ोन){% else %}Search (Name, Code, Subject, Phone){% endif %}
+            </label>
+            <input type="text" id="q" name="q" value="{{ query }}" class="form-control form-control-lg"
+                   placeholder="{% if ui_lang == 'hi' %}नाम या विषय लिखें...{% else %}Type name, code, or subject...{% endif %}">
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label for="class_id" class="form-label fw-semibold">
+                {% if ui_lang == 'hi' %}आवंटित कक्षा{% else %}Assigned Class{% endif %}
+            </label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg">
+                <option value="">{% if ui_lang == 'hi' %}सभी कक्षाएं (1–8){% else %}All Classes (1–8){% endif %}</option>
+                {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if selected_class == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="status" class="form-label fw-semibold">
+                {% if ui_lang == 'hi' %}स्थिति{% else %}Status{% endif %}
+            </label>
+            <select id="status" name="status" class="form-select form-select-lg">
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %}>{% if ui_lang == 'hi' %}सक्रिय{% else %}Active{% endif %}</option>
+                <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>{% if ui_lang == 'hi' %}निष्क्रिय{% else %}Inactive{% endif %}</option>
+                <option value="all" {% if selected_status == 'all' %}selected{% endif %}>{% if ui_lang == 'hi' %}सभी{% else %}All{% endif %}</option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary gs-btn-lg">
+                <i class="bi bi-search me-1"></i>
+                {% if ui_lang == 'hi' %}फ़िल्टर{% else %}Filter{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% if ui_lang == 'hi' %}कोड{% else %}Code{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}शिक्षक का नाम{% else %}Teacher Name{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}विषय{% else %}Subject{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}आवंटित कक्षाएं{% else %}Assigned Classes{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}मोबाइल{% else %}Phone{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}स्थिति{% else %}Status{% endif %}</th>
+                    <th class="text-end">{% if ui_lang == 'hi' %}कार्रवाई{% else %}Actions{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in teachers %}
+                <tr>
+                    <td class="fw-semibold text-primary">{{ t.employee_code }}</td>
+                    <td class="fw-semibold">
+                        {{ t.full_name }}
+                        {% if t.qualification %}<small class="text-muted d-block">{{ t.qualification }}</small>{% endif %}
+                    </td>
+                    <td>{{ t.subject_specialization }}</td>
+                    <td>
+                        {% for cls in t.assigned_classes.all %}
+                            <span class="badge bg-primary-subtle text-primary me-1">{{ cls.number }}</span>
+                        {% empty %}
+                            <span class="text-muted small">—</span>
+                        {% endfor %}
+                    </td>
+                    <td>{{ t.phone }}</td>
+                    <td>
+                        {% if t.is_active %}
+                            <span class="badge bg-success-subtle text-success">{% if ui_lang == 'hi' %}सक्रिय{% else %}Active{% endif %}</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary">{% if ui_lang == 'hi' %}निष्क्रिय{% else %}Inactive{% endif %}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'teachers:detail' t.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>{% if ui_lang == 'hi' %}देखें{% else %}View{% endif %}
+                        </a>
+                        {% if can_manage %}
+                        <a href="{% url 'teachers:edit' t.pk %}" class="btn btn-sm btn-primary ms-1">
+                            <i class="bi bi-pencil-square me-1"></i>{% if ui_lang == 'hi' %}संपादित{% else %}Edit{% endif %}
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        {% if ui_lang == 'hi' %}कोई शिक्षक रिकॉर्ड नहीं मिला।{% else %}No teacher records found.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

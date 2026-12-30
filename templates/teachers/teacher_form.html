@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if is_edit %}{% if ui_lang == 'hi' %}शिक्षक संपादन{% else %}Edit Teacher{% endif %}{% else %}{% if ui_lang == 'hi' %}नया शिक्षक{% else %}Add Teacher{% endif %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi {% if is_edit %}bi-pencil-square{% else %}bi-person-plus-fill{% endif %} me-2"></i>
+        {% if is_edit %}
+            {% if ui_lang == 'hi' %}शिक्षक विवरण संपादित करें{% else %}Edit Teacher Record{% endif %}
+        {% else %}
+            {% if ui_lang == 'hi' %}नया शिक्षक जोड़ें{% else %}Add New Teacher{% endif %}
+        {% endif %}
+    </h1>
+    <a href="{% url 'teachers:list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>
+        {% if ui_lang == 'hi' %}सूची पर वापस जाएं{% else %}Back to List{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.employee_code.id_for_label }}">
+                    {% if ui_lang == 'hi' %}शिक्षक कोड *{% else %}Employee Code *{% endif %}
+                </label>
+                {{ form.employee_code }}
+                {% if form.employee_code.errors %}<div class="text-danger small mt-1">{{ form.employee_code.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-8">
+                <label class="form-label fw-semibold" for="{{ form.full_name.id_for_label }}">
+                    {% if ui_lang == 'hi' %}शिक्षक का पूरा नाम *{% else %}Full Name *{% endif %}
+                </label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.phone.id_for_label }}">
+                    {% if ui_lang == 'hi' %}मोबाइल नंबर *{% else %}Phone *{% endif %}
+                </label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.qualification.id_for_label }}">
+                    {% if ui_lang == 'hi' %}योग्यता{% else %}Qualification{% endif %}
+                </label>
+                {{ form.qualification }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.subject_specialization.id_for_label }}">
+                    {% if ui_lang == 'hi' %}मुख्य विषय *{% else %}Subject Specialization *{% endif %}
+                </label>
+                {{ form.subject_specialization }}
+                {% if form.subject_specialization.errors %}<div class="text-danger small mt-1">{{ form.subject_specialization.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.user.id_for_label }}">
+                    {% if ui_lang == 'hi' %}लॉगिन खाता (वैकल्पिक){% else %}Linked Login Account (Optional){% endif %}
+                </label>
+                {{ form.user }}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.joining_date.id_for_label }}">
+                    {% if ui_lang == 'hi' %}कार्यग्रहण तिथि{% else %}Joining Date{% endif %}
+                </label>
+                {{ form.joining_date }}
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold d-block">
+                    {% if ui_lang == 'hi' %}आवंटित कक्षाएं (कक्षा 1–8){% else %}Assigned Classes (1–8){% endif %}
+                </label>
+                <div class="d-flex flex-wrap gap-3 p-3 bg-light rounded border">
+                    {% for checkbox in form.assigned_classes %}
+                        <div class="form-check">
+                            {{ checkbox.tag }}
+                            <label class="form-check-label fw-semibold" for="{{ checkbox.id_for_label }}">
+                                {{ checkbox.choice_label }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch fs-5">
+                    {{ form.is_active }}
+                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                        {% if ui_lang == 'hi' %}सक्रिय शिक्षक (Active){% else %}Active Teacher{% endif %}
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-check-circle me-2"></i>
+                {% if ui_lang == 'hi' %}सहेजें (Save){% else %}Save Teacher{% endif %}
+            </button>
+            <a href="{% url 'teachers:list' %}" class="btn btn-outline-secondary gs-btn-lg px-4">
+                {% if ui_lang == 'hi' %}रद्द करें{% else %}Cancel{% endif %}
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

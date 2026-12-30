@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}समय-सारणी{% else %}Timetable{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-clock-history me-2"></i>
+            {% if ui_lang == 'hi' %}कक्षा-वार समय-सारणी{% else %}Class-wise Timetable{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if ui_lang == 'hi' %}सोमवार से शनिवार (कक्षा 1–8){% else %}Monday to Saturday weekly schedule (Classes 1–8){% endif %}
+        </p>
+    </div>
+
+    {% if can_manage %}
+    <a href="{% url 'timetable:manage' %}" class="btn btn-primary gs-btn-lg">
+        <i class="bi bi-plus-circle me-2"></i>
+        {% if ui_lang == 'hi' %}पीरियड जोड़ें / बदलें{% else %}Add / Update Slot{% endif %}
+    </a>
+    {% endif %}
+</div>
+
+<div class="gs-card p-3 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="class_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}कक्षा चुनें{% else %}Select Class{% endif %}</label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg" onchange="this.form.submit()">
+                {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if selected_class and selected_class.id == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th style="width: 90px;">{% if ui_lang == 'hi' %}पीरियड{% else %}Period{% endif %}</th>
+                    {% for _, day_label in days %}
+                        <th class="text-center">{{ day_label }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in grid %}
+                <tr>
+                    <td class="fw-bold text-primary text-center bg-light">P{{ row.period }}</td>
+                    {% for cell in row.cells %}
+                        <td class="text-center">
+                            {% if cell %}
+                                <div class="fw-bold text-dark">
+                                    {% if ui_lang == 'hi' %}{{ cell.subject.name_hi }}{% else %}{{ cell.subject.name_en }}{% endif %}
+                                </div>
+                                <small class="text-muted d-block">
+                                    {{ cell.start_time|time:"H:i" }}–{{ cell.end_time|time:"H:i" }}
+                                </small>
+                                {% if cell.teacher %}
+                                    <small class="badge bg-primary-subtle text-primary mt-1">{{ cell.teacher.full_name }}</small>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}परीक्षा परिणाम{% else %}Exam Results{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-bar-chart-fill me-2"></i>
+            {% if ui_lang == 'hi' %}{{ exam.name_hi }} — परिणाम{% else %}{{ exam.name_en }} — Results{% endif %}
+        </h1>
+        <p class="text-muted mb-0">{{ exam.academic_year }}</p>
+    </div>
+    <a href="{% url 'exams:list' %}" class="btn btn-outline-primary gs-btn-lg">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}परीक्षाएं{% else %}Back to Exams{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-3 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="class_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}कक्षा चुनें{% else %}Select Class{% endif %}</label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg" onchange="this.form.submit()">
+                {% for cls in allowed_classes %}
+                    <option value="{{ cls.id }}" {% if selected_class and selected_class.id == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% if ui_lang == 'hi' %}रोल{% else %}Roll{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}छात्र का नाम{% else %}Student Name{% endif %}</th>
+                    {% for subj in subjects %}
+                        <th class="text-center">{{ subj.code }}</th>
+                    {% endfor %}
+                    <th class="text-center">{% if ui_lang == 'hi' %}कुल{% else %}Total{% endif %}</th>
+                    <th class="text-center">%</th>
+                    <th class="text-center">{% if ui_lang == 'hi' %}ग्रेड{% else %}Grade{% endif %}</th>
+                    <th class="text-center">{% if ui_lang == 'hi' %}रैंक{% else %}Rank{% endif %}</th>
+                    <th class="text-center">{% if ui_lang == 'hi' %}परिणाम{% else %}Result{% endif %}</th>
+                    <th class="text-end">{% if ui_lang == 'hi' %}रिपोर्ट कार्ड{% else %}Report Card{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results %}
+                <tr>
+                    <td class="fw-bold text-primary">#{{ r.student.roll_number }}</td>
+                    <td class="fw-semibold">{{ r.student.full_name }}</td>
+                    {% for cell in r.subject_cells %}
+                        <td class="text-center">{{ cell|default:"—" }}</td>
+                    {% endfor %}
+                    <td class="text-center fw-bold">{{ r.total_obtained }} / {{ r.total_max }}</td>
+                    <td class="text-center fw-semibold">{{ r.percentage }}%</td>
+                    <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ r.grade }}</span></td>
+                    <td class="text-center">{{ r.rank|default:"—" }}</td>
+                    <td class="text-center">
+                        {% if r.status == 'PASS' %}
+                            <span class="badge bg-success">PASS</span>
+                        {% elif r.status == 'FAIL' %}
+                            <span class="badge bg-danger">FAIL</span>
+                        {% else %}
+                            <span class="badge bg-secondary">PENDING</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'exams:report_card' exam.id r.student.id %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-printer me-1"></i>{% if ui_lang == 'hi' %}कार्ड{% else %}Report Card{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="12" class="text-center py-5 text-muted">No students found in this class.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

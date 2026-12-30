@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}अंक प्रविष्टि{% else %}Marks Entry{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi bi-pencil-square me-2"></i>
+        {% if ui_lang == 'hi' %}परीक्षा अंक प्रविष्टि{% else %}Examination Marks Entry{% endif %}
+    </h1>
+    <a href="{% url 'exams:list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}परीक्षाएं{% else %}Back to Exams{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="exam_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}परीक्षा{% else %}Exam{% endif %}</label>
+            <select id="exam_id" name="exam_id" class="form-select form-select-lg" onchange="this.form.submit()">
+                {% for ex in exams %}
+                    <option value="{{ ex.id }}" {% if selected_exam and selected_exam.id == ex.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ ex.name_hi }}{% else %}{{ ex.name_en }}{% endif %} ({{ ex.academic_year }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label for="class_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}कक्षा{% else %}Class{% endif %}</label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg" onchange="this.form.submit()">
+                {% for cls in allowed_classes %}
+                    <option value="{{ cls.id }}" {% if selected_class and selected_class.id == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label for="subject_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}विषय{% else %}Subject{% endif %}</label>
+            <select id="subject_id" name="subject_id" class="form-select form-select-lg" onchange="this.form.submit()">
+                {% for subj in subjects %}
+                    <option value="{{ subj.id }}" {% if selected_subject and selected_subject.id == subj.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ subj.name_hi }}{% else %}{{ subj.name_en }}{% endif %} (Max {{ subj.max_marks }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary gs-btn-lg">{% if ui_lang == 'hi' %}लोड करें{% else %}Load{% endif %}</button>
+        </div>
+    </form>
+</div>
+
+{% if selected_exam and selected_class and selected_subject %}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="exam_id" value="{{ selected_exam.id }}">
+    <input type="hidden" name="class_id" value="{{ selected_class.id }}">
+    <input type="hidden" name="subject_id" value="{{ selected_subject.id }}">
+
+    <div class="gs-card overflow-hidden">
+        <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+            <strong class="text-primary">
+                {{ selected_exam.name_en }} &bull; {{ selected_class.name_en }} &bull; {{ selected_subject.name_en }}
+            </strong>
+            <span class="badge bg-primary-subtle text-primary">
+                Max: {{ selected_subject.max_marks }} | Pass: {{ selected_subject.pass_marks }}
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 90px;">{% if ui_lang == 'hi' %}रोल{% else %}Roll{% endif %}</th>
+                        <th>{% if ui_lang == 'hi' %}छात्र का नाम{% else %}Student Name{% endif %}</th>
+                        <th style="width: 220px;">{% if ui_lang == 'hi' %}प्राप्तांक{% else %}Marks Obtained{% endif %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td class="fw-bold text-primary">#{{ row.student.roll_number }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ row.student.full_name }}</div>
+                            <small class="text-muted">{{ row.student.admission_number }}</small>
+                        </td>
+                        <td>
+                            <input type="number" step="0.01" min="0" max="{{ selected_subject.max_marks }}"
+                                   name="marks_{{ row.student.id }}" value="{{ row.marks }}"
+                                   class="form-control form-control-lg" placeholder="0 - {{ selected_subject.max_marks }}">
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5 text-muted">No active students in this class.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if rows %}
+        <div class="p-3 bg-light border-top text-end">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-5">
+                <i class="bi bi-save me-2"></i>
+                {% if ui_lang == 'hi' %}अंक सहेजें (Save Marks){% else %}Save Marks{% endif %}
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</form>
+{% endif %}
+{% endblock %}

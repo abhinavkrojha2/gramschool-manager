@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Receipt {{ payment.receipt_number }}{% endblock %}
+
+{% block content %}
+<style>
+@media print {
+    nav, footer, .no-print {
+        display: none !important;
+    }
+    body {
+        background: #ffffff !important;
+    }
+    .gs-card {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a href="{% url 'fees:list' %}" class="btn btn-outline-primary gs-btn-lg">
+        <i class="bi bi-arrow-left me-1"></i>
+        {% if ui_lang == 'hi' %}शुल्क सूची{% else %}Back to Fees{% endif %}
+    </a>
+    <button type="button" class="btn btn-primary gs-btn-lg" onclick="window.print()">
+        <i class="bi bi-printer-fill me-2"></i>
+        {% if ui_lang == 'hi' %}रसीद प्रिंट करें (Print){% else %}Print Receipt{% endif %}
+    </button>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="gs-card p-4 p-md-5">
+            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="U S Public School" width="64" height="64">
+                    <div>
+                        <h1 class="h4 fw-bold text-primary mb-0">{{ school_profile.name|default:"U S Public School" }}</h1>
+                        <div class="small text-muted">{{ school_profile.address }} — {{ school_profile.pin_code }}</div>
+                        <div class="small fw-semibold text-primary">Director: {{ school_profile.director_name|default:"Mr. Manmohan Ojha" }}</div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6 px-3 py-2">FEE RECEIPT / शुल्क रसीद</span>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-6">
+                    <div><small class="text-muted">Receipt No. / रसीद सं.:</small> <strong>{{ payment.receipt_number }}</strong></div>
+                    <div><small class="text-muted">Session / सत्र:</small> <strong>{{ payment.academic_year }}</strong></div>
+                </div>
+                <div class="col-6 text-end">
+                    <div><small class="text-muted">Date / तिथि:</small> <strong>{{ payment.payment_date }}</strong></div>
+                    <div><small class="text-muted">Mode / माध्यम:</small> <strong>{{ payment.get_payment_mode_display }}</strong></div>
+                </div>
+            </div>
+
+            <table class="table table-bordered mb-4">
+                <tbody>
+                    <tr>
+                        <th class="bg-light" style="width: 35%;">Student Name / छात्र का नाम</th>
+                        <td class="fw-bold">{{ payment.student.full_name }}</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-light">Father's Name / पिता का नाम</th>
+                        <td>{{ payment.student.father_name }}</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-light">Admission No. &amp; Class / कक्षा</th>
+                        <td>{{ payment.student.admission_number }} — {{ payment.student.school_class.name_en }} (Roll #{{ payment.student.roll_number }})</td>
+                    </tr>
+                    <tr>
+                        <th class="bg-light">Fee Type / शुल्क प्रकार</th>
+                        <td>
+                            {{ payment.get_fee_type_display }}
+                            {% if payment.billing_month %}
+                                — <strong>{{ payment.get_billing_month_display }} {{ payment.billing_year }}</strong>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="bg-light fs-5">Amount Paid / जमा राशि</th>
+                        <td class="fw-bold fs-4 text-success">₹{{ payment.amount_paid }}</td>
+                    </tr>
+                    {% if payment.remarks %}
+                    <tr>
+                        <th class="bg-light">Remarks / टिप्पणी</th>
+                        <td>{{ payment.remarks }}</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between align-items-end pt-4 mt-4 border-top">
+                <div class="small text-muted">
+                    Collected By: {{ payment.collected_by.get_full_name|default:payment.collected_by.username }}
+                </div>
+                <div class="text-center" style="min-width: 180px;">
+                    <div class="border-top border-dark pt-1 small fw-semibold">
+                        Authorized Signature / हस्ताक्षर
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

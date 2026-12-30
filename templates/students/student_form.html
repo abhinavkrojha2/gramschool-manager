@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if is_edit %}{% if ui_lang == 'hi' %}छात्र संपादन{% else %}Edit Student{% endif %}{% else %}{% if ui_lang == 'hi' %}नया प्रवेश{% else %}New Admission{% endif %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi {% if is_edit %}bi-pencil-square{% else %}bi-person-plus-fill{% endif %} me-2"></i>
+        {% if is_edit %}
+            {% if ui_lang == 'hi' %}छात्र विवरण संपादित करें{% else %}Edit Student Record{% endif %}
+        {% else %}
+            {% if ui_lang == 'hi' %}नया छात्र प्रवेश फॉर्म{% else %}New Student Admission{% endif %}
+        {% endif %}
+    </h1>
+    <a href="{% url 'students:list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>
+        {% if ui_lang == 'hi' %}सूची पर वापस जाएं{% else %}Back to List{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.admission_number.id_for_label }}">
+                    {% if ui_lang == 'hi' %}प्रवेश संख्या (Admission No.) *{% else %}Admission Number *{% endif %}
+                </label>
+                {{ form.admission_number }}
+                {% if form.admission_number.errors %}<div class="text-danger small mt-1">{{ form.admission_number.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.school_class.id_for_label }}">
+                    {% if ui_lang == 'hi' %}कक्षा (Class 1–8) *{% else %}Class (1–8) *{% endif %}
+                </label>
+                {{ form.school_class }}
+                {% if form.school_class.errors %}<div class="text-danger small mt-1">{{ form.school_class.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.roll_number.id_for_label }}">
+                    {% if ui_lang == 'hi' %}रोल नंबर *{% else %}Roll Number *{% endif %}
+                </label>
+                {{ form.roll_number }}
+                {% if form.roll_number.errors %}<div class="text-danger small mt-1">{{ form.roll_number.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.full_name.id_for_label }}">
+                    {% if ui_lang == 'hi' %}छात्र का पूरा नाम *{% else %}Student Full Name *{% endif %}
+                </label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="{{ form.gender.id_for_label }}">
+                    {% if ui_lang == 'hi' %}लिंग *{% else %}Gender *{% endif %}
+                </label>
+                {{ form.gender }}
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="{{ form.date_of_birth.id_for_label }}">
+                    {% if ui_lang == 'hi' %}जन्म तिथि{% else %}Date of Birth{% endif %}
+                </label>
+                {{ form.date_of_birth }}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.father_name.id_for_label }}">
+                    {% if ui_lang == 'hi' %}पिता का नाम *{% else %}Father's Name *{% endif %}
+                </label>
+                {{ form.father_name }}
+                {% if form.father_name.errors %}<div class="text-danger small mt-1">{{ form.father_name.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.mother_name.id_for_label }}">
+                    {% if ui_lang == 'hi' %}माता का नाम{% else %}Mother's Name{% endif %}
+                </label>
+                {{ form.mother_name }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.phone.id_for_label }}">
+                    {% if ui_lang == 'hi' %}अभिभावक का मोबाइल *{% else %}Parent Phone *{% endif %}
+                </label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.admission_date.id_for_label }}">
+                    {% if ui_lang == 'hi' %}प्रवेश तिथि{% else %}Admission Date{% endif %}
+                </label>
+                {{ form.admission_date }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.academic_year.id_for_label }}">
+                    {% if ui_lang == 'hi' %}शैक्षणिक सत्र{% else %}Academic Session{% endif %}
+                </label>
+                {{ form.academic_year }}
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold" for="{{ form.address.id_for_label }}">
+                    {% if ui_lang == 'hi' %}पता (ग्राम / मोहल्ला){% else %}Address (Village / Tola){% endif %}
+                </label>
+                {{ form.address }}
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch fs-5">
+                    {{ form.is_active }}
+                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                        {% if ui_lang == 'hi' %}सक्रिय छात्र (Active){% else %}Active Student{% endif %}
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-check-circle me-2"></i>
+                {% if ui_lang == 'hi' %}सहेजें (Save){% else %}Save Student{% endif %}
+            </button>
+            <a href="{% url 'students:list' %}" class="btn btn-outline-secondary gs-btn-lg px-4">
+                {% if ui_lang == 'hi' %}रद्द करें{% else %}Cancel{% endif %}
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

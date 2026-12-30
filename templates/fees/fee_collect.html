@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}शुल्क जमा करें{% else %}Collect Fee{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi bi-cash-stack me-2"></i>
+        {% if ui_lang == 'hi' %}शुल्क जमा करें एवं रसीद बनाएं{% else %}Collect Fee & Generate Receipt{% endif %}
+    </h1>
+    <a href="{% url 'fees:list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}वापस जाएं{% else %}Back to Fees{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.student.id_for_label }}">
+                    {% if ui_lang == 'hi' %}छात्र चुनें *{% else %}Select Student *{% endif %}
+                </label>
+                {{ form.student }}
+                {% if form.student.errors %}<div class="text-danger small mt-1">{{ form.student.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.fee_type.id_for_label }}">
+                    {% if ui_lang == 'hi' %}शुल्क प्रकार *{% else %}Fee Type *{% endif %}
+                </label>
+                {{ form.fee_type }}
+            </div>
+
+            <div class="col-md-4" id="month_group">
+                <label class="form-label fw-semibold" for="{{ form.billing_month.id_for_label }}">
+                    {% if ui_lang == 'hi' %}माह (मासिक शुल्क के लिए){% else %}Billing Month (for Monthly Fee){% endif %}
+                </label>
+                {{ form.billing_month }}
+                {% if form.billing_month.errors %}<div class="text-danger small mt-1">{{ form.billing_month.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4" id="year_group">
+                <label class="form-label fw-semibold" for="{{ form.billing_year.id_for_label }}">
+                    {% if ui_lang == 'hi' %}वर्ष{% else %}Year{% endif %}
+                </label>
+                {{ form.billing_year }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.amount_paid.id_for_label }}">
+                    {% if ui_lang == 'hi' %}राशि (₹) *{% else %}Amount (₹) *{% endif %}
+                </label>
+                {{ form.amount_paid }}
+                {% if form.amount_paid.errors %}<div class="text-danger small mt-1">{{ form.amount_paid.errors }}</div>{% endif %}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.payment_mode.id_for_label }}">
+                    {% if ui_lang == 'hi' %}भुगतान माध्यम *{% else %}Payment Mode *{% endif %}
+                </label>
+                {{ form.payment_mode }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.payment_date.id_for_label }}">
+                    {% if ui_lang == 'hi' %}भुगतान तिथि *{% else %}Payment Date *{% endif %}
+                </label>
+                {{ form.payment_date }}
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.remarks.id_for_label }}">
+                    {% if ui_lang == 'hi' %}टिप्पणी{% else %}Remarks{% endif %}
+                </label>
+                {{ form.remarks }}
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-receipt me-2"></i>
+                {% if ui_lang == 'hi' %}शुल्क जमा करें और रसीद देखें{% else %}Save & View Receipt{% endif %}
+            </button>
+            <a href="{% url 'fees:list' %}" class="btn btn-outline-secondary gs-btn-lg px-4">
+                {% if ui_lang == 'hi' %}रद्द करें{% else %}Cancel{% endif %}
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+(function() {
+    const feeMap = {{ student_fee_map_json|safe }};
+    const studentSelect = document.getElementById('{{ form.student.id_for_label }}');
+    const typeSelect = document.getElementById('{{ form.fee_type.id_for_label }}');
+    const amountInput = document.getElementById('{{ form.amount_paid.id_for_label }}');
+    const monthGroup = document.getElementById('month_group');
+
+    function syncFields() {
+        const feeType = typeSelect.value;
+        monthGroup.style.display = (feeType === 'MONTHLY') ? 'block' : 'none';
+        const sid = studentSelect.value;
+        if (sid && feeMap[sid] && feeMap[sid][feeType]) {
+            amountInput.value = feeMap[sid][feeType];
+        }
+    }
+
+    studentSelect.addEventListener('change', syncFields);
+    typeSelect.addEventListener('change', syncFields);
+    syncFields();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}शुल्क एवं रसीद{% else %}Fees & Receipts{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-cash-coin me-2"></i>
+            {% if ui_lang == 'hi' %}शुल्क प्रबंधन एवं रसीदें{% else %}Fee Management & Receipts{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if ui_lang == 'hi' %}
+                कुल रसीदें: <strong>{{ total_count }}</strong> | कुल राशि: <strong>₹{{ total_amount }}</strong>
+            {% else %}
+                Showing <strong>{{ total_count }}</strong> receipt(s) | Total Collected: <strong>₹{{ total_amount }}</strong>
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'fees:export_csv' %}" class="btn btn-outline-primary gs-btn-lg">
+            <i class="bi bi-download me-1"></i>{% if ui_lang == 'hi' %}CSV डाउनलोड{% else %}Export CSV{% endif %}
+        </a>
+        <a href="{% url 'fees:due' %}" class="btn btn-outline-danger gs-btn-lg">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            {% if ui_lang == 'hi' %}बकाया शुल्क{% else %}Due Fees{% endif %}
+        </a>
+        <a href="{% url 'fees:structure' %}" class="btn btn-outline-primary gs-btn-lg">
+            <i class="bi bi-table me-1"></i>
+            {% if ui_lang == 'hi' %}शुल्क संरचना{% else %}Fee Structure{% endif %}
+        </a>
+        <a href="{% url 'fees:collect' %}" class="btn btn-primary gs-btn-lg">
+            <i class="bi bi-plus-circle-fill me-2"></i>
+            {% if ui_lang == 'hi' %}शुल्क जमा करें{% else %}Collect Fee{% endif %}
+        </a>
+    </div>
+</div>
+
+<div class="gs-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="q" class="form-label fw-semibold">
+                {% if ui_lang == 'hi' %}खोजें (रसीद संख्या, नाम, प्रवेश संख्या){% else %}Search (Receipt No., Name, Adm. No.){% endif %}
+            </label>
+            <input type="text" id="q" name="q" value="{{ query }}" class="form-control form-control-lg"
+                   placeholder="{% if ui_lang == 'hi' %}रसीद या छात्र का नाम...{% else %}Receipt no. or student name...{% endif %}">
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label for="fee_type" class="form-label fw-semibold">{% if ui_lang == 'hi' %}शुल्क प्रकार{% else %}Fee Type{% endif %}</label>
+            <select id="fee_type" name="fee_type" class="form-select form-select-lg">
+                <option value="">{% if ui_lang == 'hi' %}सभी प्रकार{% else %}All Types{% endif %}</option>
+                {% for val, label in fee_types %}
+                    <option value="{{ val }}" {% if selected_fee_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <label for="class_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}कक्षा{% else %}Class{% endif %}</label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg">
+                <option value="">{% if ui_lang == 'hi' %}सभी कक्षाएं{% else %}All Classes{% endif %}</option>
+                {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if selected_class == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary gs-btn-lg">
+                <i class="bi bi-search me-1"></i>{% if ui_lang == 'hi' %}फ़िल्टर{% else %}Filter{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% if ui_lang == 'hi' %}रसीद संख्या{% else %}Receipt No.{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}तिथि{% else %}Date{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}छात्र / कक्षा{% else %}Student / Class{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}शुल्क प्रकार{% else %}Fee Type{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}राशि{% else %}Amount{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}माध्यम{% else %}Mode{% endif %}</th>
+                    <th class="text-end">{% if ui_lang == 'hi' %}रसीद{% else %}Receipt{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payments %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ p.receipt_number }}</td>
+                    <td>{{ p.payment_date }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ p.student.full_name }}</div>
+                        <small class="text-muted">{{ p.student.school_class.name_en }} (#{{ p.student.roll_number }})</small>
+                    </td>
+                    <td>
+                        <span class="badge {% if p.fee_type == 'ADMISSION' %}bg-info-subtle text-info-emphasis{% else %}bg-primary-subtle text-primary{% endif %}">
+                            {{ p.get_fee_type_display }}
+                        </span>
+                        {% if p.billing_month %}
+                            <small class="d-block text-muted">{{ p.get_billing_month_display }} {{ p.billing_year }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold text-success">₹{{ p.amount_paid }}</td>
+                    <td>{{ p.get_payment_mode_display }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'fees:receipt' p.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-printer me-1"></i>{% if ui_lang == 'hi' %}प्रिंट{% else %}Print{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        {% if ui_lang == 'hi' %}कोई शुल्क रसीद नहीं मिली।{% else %}No fee receipts found.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}समय-सारणी संपादन{% else %}Manage Timetable{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi bi-clock-history me-2"></i>
+        {% if ui_lang == 'hi' %}समय-सारणी पीरियड जोड़ें / बदलें{% else %}Add or Update Timetable Slot{% endif %}
+    </h1>
+    <a href="{% url 'timetable:view' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}वापस जाएं{% else %}Back to Timetable{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.school_class.id_for_label }}">Class *</label>
+                {{ form.school_class }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.day_of_week.id_for_label }}">Day *</label>
+                {{ form.day_of_week }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.period_number.id_for_label }}">Period Number (1–6) *</label>
+                {{ form.period_number }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="{{ form.start_time.id_for_label }}">Start Time *</label>
+                {{ form.start_time }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="{{ form.end_time.id_for_label }}">End Time *</label>
+                {{ form.end_time }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="{{ form.subject.id_for_label }}">Subject *</label>
+                {{ form.subject }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold" for="{{ form.teacher.id_for_label }}">Teacher</label>
+                {{ form.teacher }}
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-save me-2"></i>Save Timetable Slot
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+from django.conf import settings
+
+from .models import SchoolProfile
+
+
+def school_context(request):
+    """Expose school profile, demo_mode flag, and active UI language ('en' or 'hi')."""
+    try:
+        profile = SchoolProfile.objects.first()
+    except Exception:
+        profile = None
+
+    ui_lang = request.session.get('ui_lang', 'en')
+    if ui_lang not in ('en', 'hi'):
+        ui_lang = 'en'
+
+    return {
+        'school_profile': profile,
+        'ui_lang': ui_lang,
+        'demo_mode': getattr(settings, 'DEMO_MODE', False),
+    }

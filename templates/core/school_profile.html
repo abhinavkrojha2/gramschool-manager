@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}School Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold text-primary mb-0">
+        <i class="bi bi-building me-2"></i>
+        {% if ui_lang == 'hi' %}विद्यालय प्रोफ़ाइल{% else %}School Profile{% endif %}
+    </h1>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>
+        {% if ui_lang == 'hi' %}डैशबोर्ड पर वापस जाएं{% else %}Back to Dashboard{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-3 text-center">
+            {% if profile.logo %}
+                <img src="{{ profile.logo.url }}" alt="School Logo" class="img-fluid rounded-circle border p-2" style="max-width: 150px;">
+            {% else %}
+                <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="School Logo Placeholder" class="img-fluid" style="max-width: 150px;">
+            {% endif %}
+            <div class="mt-2 small text-muted">
+                {% if not profile.logo %}
+                    {% if ui_lang == 'hi' %}प्लेसहोल्डर लोगो{% else %}Placeholder Logo{% endif %}
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-9">
+            <table class="table table-borderless mb-0">
+                <tbody>
+                    <tr>
+                        <th class="text-muted" style="width: 35%;">School Name / विद्यालय का नाम</th>
+                        <td class="fw-semibold">{{ profile.name }} ({{ profile.name_hi }})</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Director / विद्यालय निदेशक</th>
+                        <td class="fw-semibold text-primary">{{ profile.director_name }} ({{ profile.director_name_hi }})</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Address / पता</th>
+                        <td>{{ profile.address }}<br><small class="text-muted">{{ profile.address_hi }}</small></td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">PIN Code / पिन कोड</th>
+                        <td>{{ profile.pin_code }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">School Type / प्रकार</th>
+                        <td>{{ profile.school_type }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Medium / माध्यम</th>
+                        <td>{{ profile.medium }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Classes / कक्षाएं</th>
+                        <td>Class {{ profile.class_from }} to Class {{ profile.class_to }} (Sections: {% if profile.has_sections %}Yes{% else %}No separate sections{% endif %})</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Capacity / क्षमता</th>
+                        <td>~{{ profile.approx_students }} Students, {{ profile.total_teachers }} Teachers</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Exams per Year / वार्षिक परीक्षाएं</th>
+                        <td>{{ profile.exams_per_year }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Academic Session / सत्र</th>
+                        <td><span class="badge bg-primary">{{ profile.current_academic_year }}</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

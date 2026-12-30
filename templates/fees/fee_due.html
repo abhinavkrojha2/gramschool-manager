@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}बकाया शुल्क सूची{% else %}Due Fees Report{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            {% if ui_lang == 'hi' %}मासिक बकाया शुल्क रिपोर्ट{% else %}Monthly Fee Due Report{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if ui_lang == 'hi' %}
+                बकाया छात्र: <strong>{{ total_due_count }}</strong>
+            {% else %}
+                Students with unpaid monthly fee: <strong>{{ total_due_count }}</strong>
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'fees:list' %}" class="btn btn-outline-primary gs-btn-lg">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}शुल्क सूची{% else %}Back to Fees{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-6 col-md-4">
+            <label for="month" class="form-label fw-semibold">{% if ui_lang == 'hi' %}माह{% else %}Month{% endif %}</label>
+            <select id="month" name="month" class="form-select form-select-lg">
+                {% for m_val, m_label in months %}
+                    <option value="{{ m_val }}" {% if selected_month == m_val %}selected{% endif %}>{{ m_label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+            <label for="year" class="form-label fw-semibold">{% if ui_lang == 'hi' %}वर्ष{% else %}Year{% endif %}</label>
+            <input type="number" id="year" name="year" value="{{ selected_year }}" class="form-control form-control-lg">
+        </div>
+
+        <div class="col-12 col-md-4">
+            <label for="class_id" class="form-label fw-semibold">{% if ui_lang == 'hi' %}कक्षा{% else %}Class{% endif %}</label>
+            <select id="class_id" name="class_id" class="form-select form-select-lg">
+                <option value="">{% if ui_lang == 'hi' %}सभी कक्षाएं (1–8){% else %}All Classes (1–8){% endif %}</option>
+                {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if selected_class == cls.id %}selected{% endif %}>
+                        {% if ui_lang == 'hi' %}{{ cls.name_hi }}{% else %}{{ cls.name_en }}{% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary gs-btn-lg">
+                <i class="bi bi-search me-1"></i>{% if ui_lang == 'hi' %}देखें{% else %}Filter{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% if ui_lang == 'hi' %}प्रवेश संख्या{% else %}Adm. No.{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}कक्षा / रोल{% else %}Class / Roll{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}छात्र का नाम{% else %}Student Name{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}पिता का नाम{% else %}Father's Name{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}मोबाइल{% else %}Phone{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}मासिक शुल्क{% else %}Monthly Fee{% endif %}</th>
+                    <th class="text-end">{% if ui_lang == 'hi' %}कार्रवाई{% else %}Action{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in due_rows %}
+                <tr>
+                    <td class="fw-semibold text-primary">{{ row.student.admission_number }}</td>
+                    <td>{{ row.student.school_class.name_en }} (#{{ row.student.roll_number }})</td>
+                    <td class="fw-semibold">{{ row.student.full_name }}</td>
+                    <td>{{ row.student.father_name }}</td>
+                    <td>{{ row.student.phone }}</td>
+                    <td class="fw-bold text-danger">₹{{ row.expected_fee }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'fees:collect' %}?student_id={{ row.student.id }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-cash-coin me-1"></i>{% if ui_lang == 'hi' %}जमा करें{% else %}Collect Now{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-success fw-semibold">
+                        {% if ui_lang == 'hi' %}इस माह के लिए सभी छात्रों का शुल्क जमा हो चुका है!{% else %}All active students have paid for this month!{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
