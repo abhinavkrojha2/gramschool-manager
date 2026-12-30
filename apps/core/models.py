@@ -46,6 +46,12 @@ class SchoolProfile(models.Model):
     name_hi = models.CharField(max_length=200, default='यू एस पब्लिक स्कूल')
     director_name = models.CharField(max_length=150, default='Mr. Manmohan Ojha')
     director_name_hi = models.CharField(max_length=150, default='श्री मनमोहन ओझा')
+    principal_name = models.CharField(max_length=150, default='Mr. Manmohan Ojha')
+    principal_name_hi = models.CharField(max_length=150, default='श्री मनमोहन ओझा')
+    phone = models.CharField(max_length=30, blank=True)
+    email = models.EmailField(blank=True)
+    office_hours = models.CharField(max_length=100, blank=True)
+    pass_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=33.00)
     address = models.TextField(
         default='Village Mangalpur Gudaria, Block Nautan, District West Champaran, Bihar, India'
     )

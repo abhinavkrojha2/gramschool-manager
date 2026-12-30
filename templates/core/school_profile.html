@@ -9,10 +9,18 @@
         <i class="bi bi-building me-2"></i>
         {% if ui_lang == 'hi' %}विद्यालय प्रोफ़ाइल{% else %}School Profile{% endif %}
     </h1>
-    <a href="{% url 'core:dashboard' %}" class="btn btn-outline-primary">
-        <i class="bi bi-arrow-left me-1"></i>
-        {% if ui_lang == 'hi' %}डैशबोर्ड पर वापस जाएं{% else %}Back to Dashboard{% endif %}
-    </a>
+    <div class="d-flex gap-2">
+        {% if user.is_principal %}
+        <a href="{% url 'core:school_profile_edit' %}" class="btn btn-primary">
+            <i class="bi bi-pencil-square me-1"></i>
+            {% if ui_lang == 'hi' %}सेटिंग्स संपादित करें{% else %}Edit Settings{% endif %}
+        </a>
+        {% endif %}
+        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>
+            {% if ui_lang == 'hi' %}डैशबोर्ड पर वापस जाएं{% else %}Back to Dashboard{% endif %}
+        </a>
+    </div>
 </div>
 
 <div class="gs-card p-4">

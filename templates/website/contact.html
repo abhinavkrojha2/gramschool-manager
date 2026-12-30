@@ -1,0 +1,98 @@
+{% extends 'website/public_base.html' %}
+
+{% block title %}Contact Us{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 fw-bold mb-1" style="color: #0A2540;">
+        {% if ui_lang == 'hi' %}संपर्क एवं प्रवेश पूछताछ{% else %}Contact Us &amp; Admission Inquiry{% endif %}
+    </h1>
+    <p class="text-muted mb-0">
+        {% if ui_lang == 'hi' %}कक्षा 1 से 8 में प्रवेश या अन्य जानकारी के लिए फॉर्म भरें{% else %}Submit an inquiry for Classes 1 to 8 admissions or general questions{% endif %}
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="usps-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3" style="color: #0D47A1;">
+                {% if ui_lang == 'hi' %}विद्यालय का पता{% else %}School Address{% endif %}
+            </h2>
+            <p class="mb-3">
+                <strong>US Public School</strong><br>
+                Village Mangalpur Gudaria, Block Nautan,<br>
+                District West Champaran, Bihar, India – 845438
+            </p>
+            <div class="border-top pt-3 small">
+                <div class="mb-2">
+                    <strong>{% if ui_lang == 'hi' %}निदेशक:{% else %}Director:{% endif %}</strong> Mr. Manmohan Ojha
+                </div>
+                <div class="mb-2">
+                    <strong>{% if ui_lang == 'hi' %}फ़ोन:{% else %}Phone:{% endif %}</strong>
+                    <span class="text-muted">[School Phone — To be updated]</span>
+                </div>
+                <div class="mb-2">
+                    <strong>{% if ui_lang == 'hi' %}ईमेल:{% else %}Email:{% endif %}</strong>
+                    <span class="text-muted">[School Email — To be updated]</span>
+                </div>
+                <div>
+                    <strong>{% if ui_lang == 'hi' %}कार्यालय समय:{% else %}Office Hours:{% endif %}</strong>
+                    <span class="text-muted">[Office Hours — To be updated]</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="usps-card p-4">
+            <h2 class="h5 fw-bold mb-3" style="color: #0D47A1;">
+                {% if ui_lang == 'hi' %}प्रवेश पूछताछ फॉर्म{% else %}Admission Inquiry Form{% endif %}
+            </h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.student_name.id_for_label }}">
+                            {% if ui_lang == 'hi' %}छात्र का नाम *{% else %}Student Name *{% endif %}
+                        </label>
+                        {{ form.student_name }}
+                        {% if form.student_name.errors %}<div class="text-danger small mt-1">{{ form.student_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.parent_name.id_for_label }}">
+                            {% if ui_lang == 'hi' %}अभिभावक का नाम *{% else %}Parent / Guardian Name *{% endif %}
+                        </label>
+                        {{ form.parent_name }}
+                        {% if form.parent_name.errors %}<div class="text-danger small mt-1">{{ form.parent_name.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.phone.id_for_label }}">
+                            {% if ui_lang == 'hi' %}मोबाइल नंबर *{% else %}Mobile Number *{% endif %}
+                        </label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold" for="{{ form.target_class.id_for_label }}">
+                            {% if ui_lang == 'hi' %}इच्छित कक्षा (1–8){% else %}Class Applying For (1–8){% endif %}
+                        </label>
+                        {{ form.target_class }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" for="{{ form.message.id_for_label }}">
+                            {% if ui_lang == 'hi' %}संदेश (वैकल्पिक){% else %}Message (Optional){% endif %}
+                        </label>
+                        {{ form.message }}
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn usps-btn-primary btn-lg px-4">
+                        <i class="bi bi-send me-2"></i>
+                        {% if ui_lang == 'hi' %}पूछताछ भेजें{% else %}Submit Inquiry{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

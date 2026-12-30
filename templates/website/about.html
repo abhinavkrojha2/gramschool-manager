@@ -1,0 +1,86 @@
+{% extends 'website/public_base.html' %}
+
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 fw-bold" style="color: #0A2540;">
+        {% if ui_lang == 'hi' %}यू एस पब्लिक स्कूल के बारे में{% else %}About US Public School{% endif %}
+    </h1>
+    <p class="text-muted mb-0">
+        Village Mangalpur Gudaria, Block Nautan, District West Champaran, Bihar, India – 845438
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="usps-card p-4 mb-4">
+            <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
+                {% if ui_lang == 'hi' %}हमारा विद्यालय{% else %}School Overview{% endif %}
+            </h2>
+            <p>
+                {% if ui_lang == 'hi' %}
+                    यू एस पब्लिक स्कूल, ग्राम मंगलपुर गुदरिया, प्रखंड नौतन, जिला पश्चिम चंपारण (बिहार) में स्थित एक निजी विद्यालय है, जो कक्षा 1 से 8 तक हिन्दी एवं अंग्रेजी माध्यम में शिक्षा प्रदान करता है।
+                {% else %}
+                    US Public School is a private school located in Village Mangalpur Gudaria, Block Nautan, District West Champaran, Bihar, offering education for Classes 1 to 8 in both Hindi and English medium.
+                {% endif %}
+            </p>
+            <div class="alert alert-light border small text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                {% if ui_lang == 'hi' %}
+                    [विद्यालय का इतिहास एवं मान्यता विवरण यहाँ जोड़ा जाएगा।]
+                {% else %}
+                    [Additional school history, vision statement, and affiliation details can be added here.]
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="usps-card p-4">
+            <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
+                {% if ui_lang == 'hi' %}नेतृत्व{% else %}School Leadership{% endif %}
+            </h2>
+            <div class="d-flex align-items-center gap-3">
+                <span class="usps-icon-pill"><i class="bi bi-award-fill"></i></span>
+                <div>
+                    <h3 class="h5 fw-bold mb-0" style="color: #0A2540;">Mr. Manmohan Ojha</h3>
+                    <div class="small text-muted">{% if ui_lang == 'hi' %}निदेशक एवं प्रधानाचार्य, यू एस पब्लिक स्कूल{% else %}Director, US Public School{% endif %}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="usps-card p-4">
+            <h2 class="h5 fw-bold mb-3" style="color: #0A2540;">
+                {% if ui_lang == 'hi' %}मुख्य विवरण{% else %}Quick Facts{% endif %}
+            </h2>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">School Type</span>
+                    <strong>{{ profile.school_type }}</strong>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Classes</span>
+                    <strong>Class {{ profile.class_from }} to {{ profile.class_to }}</strong>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Medium</span>
+                    <strong>{{ profile.medium }}</strong>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Sections</span>
+                    <strong>No separate sections</strong>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Exams / Year</span>
+                    <strong>{{ profile.exams_per_year }}</strong>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">PIN Code</span>
+                    <strong>{{ profile.pin_code }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

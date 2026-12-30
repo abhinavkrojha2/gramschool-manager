@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}विद्यालय सेटिंग्स संपादन{% else %}Edit School Settings{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi bi-gear-fill me-2"></i>
+        {% if ui_lang == 'hi' %}विद्यालय प्रशासन सेटिंग्स{% else %}School Administration Settings{% endif %}
+    </h1>
+    <a href="{% url 'core:school_profile' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>{% if ui_lang == 'hi' %}वापस जाएं{% else %}Back to Profile{% endif %}
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">School Name (English) *</label>
+                {{ form.name }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">School Name (Hindi) *</label>
+                {{ form.name_hi }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Address (English) *</label>
+                {{ form.address }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Address (Hindi) *</label>
+                {{ form.address_hi }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">PIN Code *</label>
+                {{ form.pin_code }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Phone</label>
+                {{ form.phone }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Email</label>
+                {{ form.email }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Office Hours</label>
+                {{ form.office_hours }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Director Name (English) *</label>
+                {{ form.director_name }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Director Name (Hindi) *</label>
+                {{ form.director_name_hi }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Principal Name (English) *</label>
+                {{ form.principal_name }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Principal Name (Hindi) *</label>
+                {{ form.principal_name_hi }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Medium *</label>
+                {{ form.medium }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Academic Year *</label>
+                {{ form.current_academic_year }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">Pass % *</label>
+                {{ form.pass_percentage }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">School Logo</label>
+                {{ form.logo }}
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-save me-2"></i>Save Settings
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

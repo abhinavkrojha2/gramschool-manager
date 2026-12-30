@@ -1,0 +1,18 @@
+{% load static %}
+<div class="d-none d-print-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+    <div class="d-flex align-items-center gap-3">
+        {% if school_profile and school_profile.logo %}
+            <img src="{{ school_profile.logo.url }}" alt="US Public School" width="56" height="56">
+        {% else %}
+            <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="US Public School" width="56" height="56">
+        {% endif %}
+        <div>
+            <div class="h5 fw-bold text-primary mb-0">{{ school_profile.name|default:"US Public School" }}</div>
+            <div class="small text-muted">{{ school_profile.address|default:"Village Mangalpur Gudaria, Block Nautan, West Champaran, Bihar" }} — {{ school_profile.pin_code|default:"845438" }}</div>
+            <div class="small fw-semibold text-primary">Director: {{ school_profile.director_name|default:"Mr. Manmohan Ojha" }}</div>
+        </div>
+    </div>
+    <div class="text-end small text-muted">
+        <div>Session: {{ school_profile.current_academic_year|default:"2026-27" }}</div>
+    </div>
+</div>

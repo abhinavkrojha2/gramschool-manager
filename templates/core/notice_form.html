@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}नई सूचना{% else %}New Notice{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">
+        <i class="bi bi-megaphone-fill me-2"></i>
+        {% if ui_lang == 'hi' %}नई सूचना प्रकाशित करें{% else %}Create New Notice{% endif %}
+    </h1>
+    <a href="{% url 'core:notice_list' %}" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Notices
+    </a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Title (English) *</label>
+                {{ form.title }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Title (Hindi)</label>
+                {{ form.title_hi }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Category *</label>
+                {{ form.category }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Published Date *</label>
+                {{ form.published_date }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Content (English) *</label>
+                {{ form.content }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Content (Hindi)</label>
+                {{ form.content_hi }}
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    {{ form.is_pinned }}
+                    <label class="form-check-label fw-semibold">Mark as Important / Pinned</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check form-switch">
+                    {{ form.is_published }}
+                    <label class="form-check-label fw-semibold">Publish Immediately</label>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary gs-btn-lg px-4">
+                <i class="bi bi-save me-2"></i>Save Notice
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ ui_lang|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}U S Public School{% endblock %} — Village Mangalpur Gudaria, Bihar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/website.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<a href="#main-content" class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary z-3">Skip to main content</a>
+
+<nav class="navbar navbar-expand-lg usps-navbar sticky-top py-2">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'website:home' %}">
+            {% if school_profile and school_profile.logo %}
+                <img src="{{ school_profile.logo.url }}" alt="U S Public School Logo" class="usps-logo">
+            {% else %}
+                <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="U S Public School Logo" class="usps-logo">
+            {% endif %}
+            <div>
+                <div class="lh-sm" style="color: #0A2540;">
+                    {% if ui_lang == 'hi' %}यू एस पब्लिक स्कूल{% else %}U S Public School{% endif %}
+                </div>
+                <small class="fw-normal text-muted d-block" style="font-size: 0.72rem;">
+                    Nautan, West Champaran (845438)
+                </small>
+            </div>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
+                aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="publicNav">
+            <ul class="navbar-nav mx-auto gap-1 my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'website:home' %}">
+                        {% if ui_lang == 'hi' %}होम{% else %}Home{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'website:about' %}">
+                        {% if ui_lang == 'hi' %}हमारे बारे में{% else %}About{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'academics' %}active{% endif %}" href="{% url 'website:academics' %}">
+                        {% if ui_lang == 'hi' %}शैक्षणिक{% else %}Academics{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'fees_info' %}active{% endif %}" href="{% url 'website:fees_info' %}">
+                        {% if ui_lang == 'hi' %}शुल्क{% else %}Fees{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'notices' %}active{% endif %}" href="{% url 'website:notices' %}">
+                        {% if ui_lang == 'hi' %}सूचनाएं{% else %}Notices{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'gallery' %}active{% endif %}" href="{% url 'website:gallery' %}">
+                        {% if ui_lang == 'hi' %}गैलरी{% else %}Gallery{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link usps-nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" href="{% url 'website:contact' %}">
+                        {% if ui_lang == 'hi' %}संपर्क{% else %}Contact{% endif %}
+                    </a>
+                </li>
+            </ul>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Language switch">
+                    <a href="{% url 'core:switch_language' 'en' %}?next={{ request.path }}"
+                       class="btn {% if ui_lang != 'hi' %}btn-primary fw-bold{% else %}btn-outline-primary{% endif %}">
+                        EN
+                    </a>
+                    <a href="{% url 'core:switch_language' 'hi' %}?next={{ request.path }}"
+                       class="btn {% if ui_lang == 'hi' %}btn-primary fw-bold{% else %}btn-outline-primary{% endif %}">
+                        हिन्दी
+                    </a>
+                </div>
+                <a href="{% url 'website:contact' %}" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
+                    {% if ui_lang == 'hi' %}प्रवेश पूछताछ{% else %}Admissions{% endif %}
+                </a>
+                <a href="{% url 'core:login' %}" class="btn usps-btn-primary btn-sm px-3">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    {% if ui_lang == 'hi' %}ERP लॉगिन{% else %}ERP Login{% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+{% block full_bleed_hero %}{% endblock %}
+
+<main id="main-content" class="container py-4 py-md-5 flex-grow-1">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="usps-footer pt-5 pb-4 mt-auto">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-md-5">
+                <h5 class="fw-bold text-white mb-2">
+                    {% if ui_lang == 'hi' %}यू एस पब्लिक स्कूल{% else %}U S Public School{% endif %}
+                </h5>
+                <p class="small mb-2">
+                    Village Mangalpur Gudaria, Block Nautan,<br>
+                    District West Champaran, Bihar, India – 845438
+                </p>
+                <p class="small mb-1">
+                    <strong>{% if ui_lang == 'hi' %}निदेशक:{% else %}Director:{% endif %}</strong> Mr. Manmohan Ojha
+                </p>
+                {% if school_profile.phone %}
+                    <p class="small mb-0"><strong>Phone:</strong> {{ school_profile.phone }}</p>
+                {% endif %}
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="fw-bold text-white mb-2">{% if ui_lang == 'hi' %}त्वरित लिंक{% else %}Quick Links{% endif %}</h6>
+                <ul class="list-unstyled small d-flex flex-column gap-1 mb-0">
+                    <li><a href="{% url 'website:about' %}">{% if ui_lang == 'hi' %}हमारे बारे में{% else %}About Us{% endif %}</a></li>
+                    <li><a href="{% url 'website:academics' %}">{% if ui_lang == 'hi' %}शैक्षणिक (कक्षा 1–8){% else %}Academics (Classes 1–8){% endif %}</a></li>
+                    <li><a href="{% url 'website:fees_info' %}">{% if ui_lang == 'hi' %}शुल्क संरचना{% else %}Fee Structure{% endif %}</a></li>
+                    <li><a href="{% url 'website:notices' %}">{% if ui_lang == 'hi' %}सूचना पट्ट{% else %}Notice Board{% endif %}</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-4">
+                <h6 class="fw-bold text-white mb-2">{% if ui_lang == 'hi' %}प्रवेश एवं स्टाफ{% else %}Admissions &amp; Staff{% endif %}</h6>
+                <ul class="list-unstyled small d-flex flex-column gap-1 mb-0">
+                    <li><a href="{% url 'website:contact' %}">{% if ui_lang == 'hi' %}प्रवेश पूछताछ फॉर्म{% else %}Admission Enquiry Form{% endif %}</a></li>
+                    <li><a href="{% url 'website:gallery' %}">{% if ui_lang == 'hi' %}विद्यालय गैलरी{% else %}School Gallery{% endif %}</a></li>
+                    <li><a href="{% url 'core:login' %}">{% if ui_lang == 'hi' %}स्टाफ ERP लॉगिन{% else %}Staff ERP Login{% endif %}</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-top border-secondary pt-3 text-center small opacity-75">
+            &copy; {% now "Y" %} U S Public School, Village Mangalpur Gudaria, West Champaran, Bihar – 845438.
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

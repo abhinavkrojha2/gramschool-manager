@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ui_lang == 'hi' %}सूचना प्रबंधन{% else %}Notice Management{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-megaphone-fill me-2"></i>
+            {% if ui_lang == 'hi' %}सूचना एवं घोषणा प्रबंधन{% else %}Notices &amp; Announcements{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if ui_lang == 'hi' %}सार्वजनिक वेबसाइट एवं डैशबोर्ड पर दिखने वाली सूचनाएं{% else %}Manage notices shown on the public website and ERP dashboard{% endif %}
+        </p>
+    </div>
+    <a href="{% url 'core:notice_add' %}" class="btn btn-primary gs-btn-lg">
+        <i class="bi bi-plus-circle-fill me-2"></i>
+        {% if ui_lang == 'hi' %}नई सूचना जोड़ें{% else %}New Notice{% endif %}
+    </a>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% if ui_lang == 'hi' %}तिथि{% else %}Date{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}शीर्षक{% else %}Title{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}श्रेणी{% else %}Category{% endif %}</th>
+                    <th>{% if ui_lang == 'hi' %}स्थिति{% else %}Status{% endif %}</th>
+                    <th class="text-end">{% if ui_lang == 'hi' %}कार्रवाई{% else %}Action{% endif %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in notices %}
+                <tr>
+                    <td>{{ n.published_date }}</td>
+                    <td class="fw-semibold">
+                        {% if n.is_pinned %}<span class="badge bg-warning text-dark me-1">Important</span>{% endif %}
+                        {{ n.title }}
+                    </td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ n.get_category_display }}</span></td>
+                    <td>
+                        {% if n.is_published %}
+                            <span class="badge bg-success">Published</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Unpublished</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{% url 'core:notice_toggle' n.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if n.is_published %}btn-outline-secondary{% else %}btn-outline-success{% endif %}">
+                                {% if n.is_published %}Unpublish{% else %}Publish{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">No notices created yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

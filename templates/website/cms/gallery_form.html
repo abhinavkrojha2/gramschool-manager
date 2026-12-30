@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Gallery Photo{% else %}Upload Gallery Photo{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">{% if is_edit %}Edit Gallery Photo{% else %}Upload Gallery Photo{% endif %}</h1>
+    <a href="{% url 'website_cms:gallery' %}" class="btn btn-outline-primary">Back to Gallery</a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label fw-semibold">Title (EN) *</label>{{ form.title }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Title (HI)</label>{{ form.title_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Category *</label>{{ form.category }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Photo (JPG/PNG/WEBP, max 2 MB)</label>{{ form.image }}</div>
+            <div class="col-12"><label class="form-label fw-semibold">Caption</label>{{ form.caption }}</div>
+            <div class="col-12"><div class="form-check form-switch">{{ form.is_published }} <label class="form-check-label">Published</label></div></div>
+        </div>
+        <div class="mt-4"><button type="submit" class="btn btn-primary gs-btn-lg px-4">Save Photo</button></div>
+    </form>
+</div>
+{% endblock %}

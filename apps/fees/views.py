@@ -3,6 +3,7 @@ import json
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db.models import Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -46,19 +47,23 @@ def fee_list(request):
         )
 
     totals = payments.aggregate(total_amount=Sum('amount_paid'))
+    total_count = payments.count()
+    paginator = Paginator(payments, 25)
+    page_obj = paginator.get_page(request.GET.get('page'))
 
     return render(
         request,
         'fees/fee_list.html',
         {
-            'payments': payments,
+            'payments': page_obj,
+            'page_obj': page_obj,
             'classes': SchoolClass.objects.all(),
             'fee_types': FeePayment.FeeType.choices,
             'query': query,
             'selected_fee_type': fee_type,
             'selected_class': int(class_id) if class_id.isdigit() else None,
             'total_amount': totals['total_amount'] or 0,
-            'total_count': payments.count(),
+            'total_count': total_count,
         },
     )
 

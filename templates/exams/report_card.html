@@ -34,9 +34,13 @@
         <div class="gs-card p-4 p-md-5">
             <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
                 <div class="d-flex align-items-center gap-3">
-                    <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="U S Public School" width="72" height="72">
+                    {% if school_profile and school_profile.logo %}
+                        <img src="{{ school_profile.logo.url }}" alt="US Public School" width="72" height="72">
+                    {% else %}
+                        <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="US Public School" width="72" height="72">
+                    {% endif %}
                     <div>
-                        <h1 class="h3 fw-bold text-primary mb-0">{{ school_profile.name|default:"U S Public School" }}</h1>
+                        <h1 class="h3 fw-bold text-primary mb-0">{{ school_profile.name|default:"US Public School" }}</h1>
                         <div class="small text-muted">{{ school_profile.address }} — {{ school_profile.pin_code }}</div>
                         <div class="small fw-semibold text-primary">Director: {{ school_profile.director_name|default:"Mr. Manmohan Ojha" }}</div>
                     </div>
@@ -88,9 +92,9 @@
                         <td>Grand Total / कुल योग</td>
                         <td class="text-center">{{ total_max }}</td>
                         <td class="text-center">—</td>
-                        <td class="text-center text-primary fs-5">{{ total_obtained }}</td>
+                        <td class="text-center text-primary fs-5">{{ total_obtained }} / {{ total_max }}</td>
                         <td class="text-center">
-                            {{ percentage }}% &bull; Grade: {{ grade }} &bull;
+                            <span class="fs-5 text-primary">{{ percentage }}%</span> &bull;
                             <span class="{% if overall_status == 'PASS' %}text-success{% else %}text-danger{% endif %}">{{ overall_status }}</span>
                         </td>
                     </tr>

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied (403){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-6">
+        <div class="gs-card p-5 text-center">
+            <i class="bi bi-shield-exclamation text-danger display-4 d-block mb-3"></i>
+            <h1 class="h3 fw-bold text-primary mb-2">
+                {% if ui_lang == 'hi' %}अनुमति अस्वीकृत (403){% else %}Access Denied (403){% endif %}
+            </h1>
+            <p class="text-muted mb-4">
+                {% if ui_lang == 'hi' %}
+                    आपके पास इस पृष्ठ या रिकॉर्ड तक पहुंचने की अनुमति नहीं है।
+                {% else %}
+                    You do not have permission to access this page or record.
+                {% endif %}
+            </p>
+            <a href="{% url 'core:dashboard' %}" class="btn btn-primary gs-btn-lg">
+                <i class="bi bi-house-door me-1"></i>
+                {% if ui_lang == 'hi' %}डैशबोर्ड पर जाएं{% else %}Go to Dashboard{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

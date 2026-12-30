@@ -119,13 +119,11 @@
                 {{ form.address }}
             </div>
 
-            <div class="col-12">
-                <div class="form-check form-switch fs-5">
-                    {{ form.is_active }}
-                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
-                        {% if ui_lang == 'hi' %}सक्रिय छात्र (Active){% else %}Active Student{% endif %}
-                    </label>
-                </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold" for="{{ form.status.id_for_label }}">
+                    {% if ui_lang == 'hi' %}छात्र स्थिति *{% else %}Student Status *{% endif %}
+                </label>
+                {{ form.status }}
             </div>
         </div>
 

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Notices (CMS){% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">Notice Management (CMS)</h1>
+    <div class="d-flex gap-2">
+        <a href="{% url 'website_cms:home' %}" class="btn btn-outline-primary">Back to CMS</a>
+        <a href="{% url 'website_cms:notice_add' %}" class="btn btn-primary">+ New Notice</a>
+    </div>
+</div>
+
+<div class="gs-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr><th>Date</th><th>Title</th><th>Category</th><th>Status</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for n in notices %}
+                <tr>
+                    <td>{{ n.published_date }}</td>
+                    <td class="fw-semibold">{{ n.title }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ n.get_category_display }}</span></td>
+                    <td>{% if n.is_published %}<span class="badge bg-success">Published</span>{% else %}<span class="badge bg-secondary">Draft</span>{% endif %}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'website_cms:notice_edit' n.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        {% if can_delete %}
+                        <a href="{% url 'website_cms:notice_delete' n.pk %}" class="btn btn-sm btn-outline-danger ms-1">Delete</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-4 text-muted">No notices found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

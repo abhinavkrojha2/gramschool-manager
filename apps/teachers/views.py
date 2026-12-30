@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -18,14 +19,16 @@ def _generate_next_employee_code() -> str:
     return f'USPS-T-{count:02d}'
 
 
-@login_required
+@role_required(User.Role.PRINCIPAL, User.Role.OFFICE_STAFF, User.Role.TEACHER)
 def teacher_list(request):
-    """Display searchable teacher directory with assigned classes."""
+    """Display searchable teacher directory (Teachers only see their own profile)."""
     query = request.GET.get('q', '').strip()
     class_id = request.GET.get('class_id', '').strip()
     status = request.GET.get('status', 'active').strip()
 
     teachers = Teacher.objects.prefetch_related('assigned_classes')
+    if request.user.is_teacher and not (request.user.is_principal or request.user.is_office_staff):
+        teachers = teachers.filter(user=request.user)
 
     if status == 'active':
         teachers = teachers.filter(is_active=True)
@@ -73,10 +76,13 @@ def teacher_add(request):
     return render(request, 'teachers/teacher_form.html', {'form': form, 'is_edit': False})
 
 
-@login_required
+@role_required(User.Role.PRINCIPAL, User.Role.OFFICE_STAFF, User.Role.TEACHER)
 def teacher_detail(request, pk):
-    """Display teacher profile and assigned classes."""
+    """Display teacher profile (Teachers cannot view other teachers' restricted info)."""
     teacher = get_object_or_404(Teacher.objects.prefetch_related('assigned_classes'), pk=pk)
+    if request.user.is_teacher and not (request.user.is_principal or request.user.is_office_staff):
+        if teacher.user_id != request.user.id:
+            raise PermissionDenied('You can only view your own teacher profile.')
     return render(
         request,
         'teachers/teacher_detail.html',

@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.core.models import User
+from apps.core.models import SchoolProfile, User
 from apps.core.permissions import role_required
 from apps.students.models import SchoolClass, Student
 
@@ -22,30 +22,22 @@ def _get_allowed_classes(user):
     return SchoolClass.objects.none()
 
 
-def _compute_grade(percentage: float) -> str:
-    if percentage >= 90:
-        return 'A+'
-    if percentage >= 75:
-        return 'A'
-    if percentage >= 60:
-        return 'B'
-    if percentage >= 45:
-        return 'C'
-    if percentage >= 33:
-        return 'D'
-    return 'F'
-
-
 @login_required
 def exam_list(request):
-    """List the 4 exams of the academic year with links to marks and results."""
+    """List exams with academic year filter (supports 4 exams/year & previous sessions)."""
+    year = request.GET.get('academic_year', '').strip()
+    years = list(Exam.objects.values_list('academic_year', flat=True).distinct().order_by('-academic_year'))
     exams = Exam.objects.all()
+    if year:
+        exams = exams.filter(academic_year=year)
     can_enter_marks = request.user.is_principal or request.user.is_teacher
     return render(
         request,
         'exams/exam_list.html',
         {
             'exams': exams,
+            'years': years,
+            'selected_year': year,
             'can_enter_marks': can_enter_marks,
         },
     )
@@ -153,6 +145,8 @@ def exam_results(request, exam_id):
         selected_class = allowed_classes.first()
 
     subjects = list(Subject.objects.all())
+    profile = SchoolProfile.get_solo()
+    pass_pct_threshold = float(profile.pass_percentage)
     results = []
 
     if selected_class:
@@ -180,14 +174,17 @@ def exam_results(request, exam_id):
                     subject_cells.append(None)
 
             pct = round((float(total_obtained) / total_max) * 100, 2) if total_max > 0 else 0.0
-            status = 'PASS' if (total_max > 0 and passed_all) else ('FAIL' if total_max > 0 else 'PENDING')
+            status = (
+                'PASS'
+                if (total_max > 0 and passed_all and pct >= pass_pct_threshold)
+                else ('FAIL' if total_max > 0 else 'PENDING')
+            )
             results.append({
                 'student': student,
                 'subject_cells': subject_cells,
                 'total_obtained': total_obtained,
                 'total_max': total_max,
                 'percentage': pct,
-                'grade': _compute_grade(pct) if total_max > 0 else '—',
                 'status': status,
             })
 
@@ -249,9 +246,14 @@ def report_card(request, exam_id, student_id):
             'is_pass': is_pass,
         })
 
+    profile = SchoolProfile.get_solo()
+    pass_pct_threshold = float(profile.pass_percentage)
     pct = round((float(total_obtained) / total_max) * 100, 2) if total_max > 0 else 0.0
-    grade = _compute_grade(pct) if total_max > 0 else '—'
-    overall_status = 'PASS' if (total_max > 0 and passed_all) else ('FAIL' if total_max > 0 else 'PENDING')
+    overall_status = (
+        'PASS'
+        if (total_max > 0 and passed_all and pct >= pass_pct_threshold)
+        else ('FAIL' if total_max > 0 else 'PENDING')
+    )
 
     return render(
         request,
@@ -263,7 +265,7 @@ def report_card(request, exam_id, student_id):
             'total_obtained': total_obtained,
             'total_max': total_max,
             'percentage': pct,
-            'grade': grade,
             'overall_status': overall_status,
+            'pass_percentage': profile.pass_percentage,
         },
     )

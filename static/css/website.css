@@ -1,0 +1,180 @@
+:root {
+    --usps-navy: #0A2540;
+    --usps-blue: #0D47A1;
+    --usps-blue-light: #1976D2;
+    --usps-bg: #EEF4FC;
+    --usps-white: #FFFFFF;
+    --usps-border: #D8E3F2;
+    --usps-text: #1E293B;
+    --usps-muted: #526075;
+}
+
+html,
+body {
+    overflow-x: hidden;
+}
+
+body {
+    background-color: var(--usps-white);
+    color: var(--usps-text);
+    font-family: "Plus Jakarta Sans", "Segoe UI", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+}
+
+/* Header & Navigation */
+.usps-navbar {
+    background-color: var(--usps-white);
+    border-bottom: 1px solid var(--usps-border);
+}
+
+.usps-nav-link {
+    color: var(--usps-navy) !important;
+    font-weight: 600;
+    font-size: 0.94rem;
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.usps-nav-link:hover,
+.usps-nav-link.active {
+    background-color: var(--usps-bg);
+    color: var(--usps-blue) !important;
+}
+
+.usps-nav-link:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+    outline: 3px solid rgba(13, 71, 161, 0.35);
+    outline-offset: 2px;
+}
+
+/* Full-width Photographic Hero */
+.usps-hero-banner {
+    position: relative;
+    min-height: 500px;
+    background-color: var(--usps-navy);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    color: var(--usps-white);
+}
+
+.usps-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        95deg,
+        rgba(10, 37, 64, 0.90) 0%,
+        rgba(10, 37, 64, 0.72) 55%,
+        rgba(10, 37, 64, 0.42) 100%
+    );
+}
+
+.usps-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* Editorial Photo Frames */
+.usps-photo-frame {
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--usps-bg);
+}
+
+.usps-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.usps-photo-zoom:hover img {
+    transform: scale(1.03);
+}
+
+.usps-quote-block {
+    border-left: 4px solid var(--usps-blue);
+    padding-left: 1.25rem;
+}
+
+/* Bands & Sections */
+.usps-navy-band {
+    background-color: var(--usps-navy);
+    color: var(--usps-white);
+}
+
+.usps-light-band {
+    background-color: var(--usps-bg);
+    border-top: 1px solid var(--usps-border);
+    border-bottom: 1px solid var(--usps-border);
+}
+
+.usps-card {
+    background-color: var(--usps-white);
+    border: 1px solid var(--usps-border);
+    border-radius: 10px;
+}
+
+.usps-btn-primary {
+    background-color: var(--usps-blue);
+    border-color: var(--usps-blue);
+    color: var(--usps-white);
+    font-weight: 600;
+    border-radius: 8px;
+    min-height: 44px;
+    padding: 0.65rem 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.usps-btn-primary:hover {
+    background-color: var(--usps-navy);
+    border-color: var(--usps-navy);
+    color: var(--usps-white);
+}
+
+.btn {
+    min-height: 40px;
+}
+
+.btn-lg {
+    min-height: 48px;
+}
+
+.usps-footer {
+    background-color: var(--usps-navy);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.usps-footer a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+}
+
+.usps-footer a:hover {
+    color: #FFFFFF;
+    text-decoration: underline;
+}
+
+.usps-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 50%;
+    border: 1px solid var(--usps-border);
+}
+
+@media (max-width: 767px) {
+    .usps-hero-banner {
+        min-height: 420px;
+    }
+    .usps-hero-overlay {
+        background: rgba(10, 37, 64, 0.82);
+    }
+}

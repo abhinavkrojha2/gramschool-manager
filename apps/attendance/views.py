@@ -1,11 +1,14 @@
+import json
 from datetime import date
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count, Q
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from apps.core.models import User
 from apps.core.permissions import role_required
@@ -96,6 +99,24 @@ def mark_attendance(request):
         for s in students
     ]
 
+    roster_payload = {
+        'class_id': selected_class.id if selected_class else None,
+        'class_name': selected_class.name_en if selected_class else '',
+        'class_name_hi': selected_class.name_hi if selected_class else '',
+        'date': selected_date.isoformat(),
+        'students': [
+            {
+                'id': r['student'].id,
+                'roll_number': r['student'].roll_number,
+                'full_name': r['student'].full_name,
+                'admission_number': r['student'].admission_number,
+                'status': r['status'],
+                'remarks': r['remarks'],
+            }
+            for r in student_rows
+        ],
+    }
+
     return render(
         request,
         'attendance/mark_attendance.html',
@@ -105,8 +126,121 @@ def mark_attendance(request):
             'selected_date': selected_date,
             'student_rows': student_rows,
             'already_marked_count': len(existing_map),
+            'roster_payload_json': json.dumps(roster_payload),
+            'can_resolve_conflicts': request.user.is_principal or request.user.is_office_staff,
         },
     )
+
+
+@role_required(User.Role.PRINCIPAL, User.Role.TEACHER, User.Role.OFFICE_STAFF)
+@require_POST
+def sync_attendance(request):
+    """Idempotent JSON endpoint to synchronize offline attendance with conflict detection."""
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'status': 'error', 'message': 'Invalid JSON payload.'}, status=400)
+
+    class_id = payload.get('class_id')
+    date_str = str(payload.get('date', ''))
+    records_in = payload.get('records', [])
+    force_overwrite = bool(payload.get('force_overwrite', False))
+
+    if not str(class_id).isdigit() or not isinstance(records_in, list) or not records_in:
+        return JsonResponse({'status': 'error', 'message': 'class_id and records are required.'}, status=400)
+
+    try:
+        target_date = date.fromisoformat(date_str)
+    except ValueError:
+        return JsonResponse({'status': 'error', 'message': 'Invalid date format (YYYY-MM-DD).'}, status=400)
+
+    allowed_classes = _get_allowed_classes(request.user)
+    selected_class = allowed_classes.filter(id=int(class_id)).first()
+    if selected_class is None:
+        return JsonResponse(
+            {'status': 'error', 'message': 'Permission denied for this class.'},
+            status=403,
+        )
+
+    active_students = {
+        s.id: s
+        for s in Student.objects.filter(school_class=selected_class, is_active=True)
+    }
+    valid_statuses = {c[0] for c in AttendanceRecord.Status.choices}
+
+    existing_map = {
+        rec.student_id: rec
+        for rec in AttendanceRecord.objects.filter(
+            school_class=selected_class,
+            date=target_date,
+        ).select_related('marked_by', 'student')
+    }
+
+    conflicts = []
+    sanitized = []
+    for item in records_in:
+        sid = item.get('student_id')
+        if not str(sid).isdigit() or int(sid) not in active_students:
+            continue
+        sid = int(sid)
+        status_val = item.get('status', AttendanceRecord.Status.PRESENT)
+        if status_val not in valid_statuses:
+            status_val = AttendanceRecord.Status.PRESENT
+        remarks_val = str(item.get('remarks', '')).strip()[:150]
+        sanitized.append((active_students[sid], status_val, remarks_val))
+
+        existing = existing_map.get(sid)
+        if existing is not None:
+            different_user = existing.marked_by_id is not None and existing.marked_by_id != request.user.id
+            different_data = existing.status != status_val or (existing.remarks or '') != remarks_val
+            if different_user and different_data:
+                conflicts.append({
+                    'student_id': sid,
+                    'student_name': active_students[sid].full_name,
+                    'existing_status': existing.status,
+                    'existing_by': existing.marked_by.get_full_name() or existing.marked_by.username,
+                    'incoming_status': status_val,
+                })
+
+    if conflicts and not force_overwrite:
+        return JsonResponse(
+            {
+                'status': 'conflict',
+                'message': 'Attendance was already marked by another staff member. Resolution required.',
+                'conflicts': conflicts,
+            },
+            status=409,
+        )
+
+    if conflicts and force_overwrite:
+        if not (request.user.is_principal or request.user.is_office_staff):
+            return JsonResponse(
+                {
+                    'status': 'error',
+                    'message': 'Only Principal, Director, or Office Staff can overwrite conflicting attendance.',
+                },
+                status=403,
+            )
+
+    with transaction.atomic():
+        for student, status_val, remarks_val in sanitized:
+            AttendanceRecord.objects.update_or_create(
+                student=student,
+                date=target_date,
+                defaults={
+                    'school_class': selected_class,
+                    'status': status_val,
+                    'marked_by': request.user,
+                    'remarks': remarks_val,
+                },
+            )
+
+    return JsonResponse({
+        'status': 'ok',
+        'saved': len(sanitized),
+        'class_id': selected_class.id,
+        'date': target_date.isoformat(),
+    })
 
 
 @role_required(User.Role.PRINCIPAL, User.Role.TEACHER, User.Role.OFFICE_STAFF)

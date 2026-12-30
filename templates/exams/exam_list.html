@@ -14,12 +14,22 @@
         </p>
     </div>
 
-    {% if can_enter_marks %}
-    <a href="{% url 'exams:marks_entry' %}" class="btn btn-primary gs-btn-lg">
-        <i class="bi bi-pencil-square me-2"></i>
-        {% if ui_lang == 'hi' %}अंक दर्ज करें (Enter Marks){% else %}Enter Marks{% endif %}
-    </a>
-    {% endif %}
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <form method="get" class="d-flex gap-2">
+            <select name="academic_year" class="form-select" onchange="this.form.submit()">
+                <option value="">{% if ui_lang == 'hi' %}सभी सत्र{% else %}All Sessions{% endif %}</option>
+                {% for yr in years %}
+                    <option value="{{ yr }}" {% if selected_year == yr %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        {% if can_enter_marks %}
+        <a href="{% url 'exams:marks_entry' %}" class="btn btn-primary gs-btn-lg">
+            <i class="bi bi-pencil-square me-2"></i>
+            {% if ui_lang == 'hi' %}अंक दर्ज करें (Enter Marks){% else %}Enter Marks{% endif %}
+        </a>
+        {% endif %}
+    </div>
 </div>
 
 <div class="row g-3">

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Homepage &amp; Sections{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-primary mb-0">Homepage, About &amp; Academics CMS</h1>
+    <a href="{% url 'website_cms:home' %}" class="btn btn-outline-primary">Back to CMS</a>
+</div>
+
+<div class="gs-card p-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+
+        <h2 class="h5 fw-bold text-primary mb-3">Hero Section</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><label class="form-label fw-semibold">Hero Title (EN)</label>{{ form.hero_title }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Hero Title (HI)</label>{{ form.hero_title_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Hero Subtitle (EN)</label>{{ form.hero_subtitle }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Hero Subtitle (HI)</label>{{ form.hero_subtitle_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Hero Image (JPG/PNG/WEBP, max 2 MB)</label>{{ form.hero_image }}</div>
+        </div>
+
+        <h2 class="h5 fw-bold text-primary mb-3">Welcome &amp; About Us</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><label class="form-label fw-semibold">Welcome Title (EN)</label>{{ form.welcome_title }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Welcome Title (HI)</label>{{ form.welcome_title_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Welcome Text (EN)</label>{{ form.welcome_text }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Welcome Text (HI)</label>{{ form.welcome_text_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">About Intro (EN)</label>{{ form.about_intro }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">About Intro (HI)</label>{{ form.about_intro_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">About History (EN)</label>{{ form.about_history }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">About History (HI)</label>{{ form.about_history_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">About Image (JPG/PNG/WEBP, max 2 MB)</label>{{ form.about_image }}</div>
+        </div>
+
+        <h2 class="h5 fw-bold text-primary mb-3">Director's Message, Academics, Facilities &amp; Activities</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><label class="form-label fw-semibold">Director Message (EN)</label>{{ form.director_message }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Director Message (HI)</label>{{ form.director_message_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Why Choose Us (EN)</label>{{ form.why_choose_text }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Why Choose Us (HI)</label>{{ form.why_choose_text_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Academics Intro (EN)</label>{{ form.academics_intro }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Academics Intro (HI)</label>{{ form.academics_intro_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Facilities Intro (EN)</label>{{ form.facilities_intro }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Facilities Intro (HI)</label>{{ form.facilities_intro_hi }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Activities Intro (EN)</label>{{ form.activities_intro }}</div>
+            <div class="col-md-6"><label class="form-label fw-semibold">Activities Intro (HI)</label>{{ form.activities_intro_hi }}</div>
+        </div>
+
+        <h2 class="h5 fw-bold text-primary mb-3">Optional Section Visibility</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3"><div class="form-check form-switch">{{ form.show_facilities_section }} <label class="form-check-label">Show Facilities</label></div></div>
+            <div class="col-6 col-md-3"><div class="form-check form-switch">{{ form.show_activities_section }} <label class="form-check-label">Show Activities</label></div></div>
+            <div class="col-6 col-md-3"><div class="form-check form-switch">{{ form.show_gallery_section }} <label class="form-check-label">Show Gallery</label></div></div>
+            <div class="col-6 col-md-3"><div class="form-check form-switch">{{ form.show_notices_section }} <label class="form-check-label">Show Notices</label></div></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary gs-btn-lg px-4"><i class="bi bi-save me-2"></i>Save Website Settings</button>
+    </form>
+</div>
+{% endblock %}

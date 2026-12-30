@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Website Management (CMS){% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">
+            <i class="bi bi-layout-text-window-reverse me-2"></i>
+            {% if ui_lang == 'hi' %}वेबसाइट सामग्री प्रबंधन (CMS){% else %}Website Content Management{% endif %}
+        </h1>
+        <p class="text-muted mb-0">Manage public website sections, notices, photo gallery, contact details, and admission inquiries.</p>
+    </div>
+    <a href="{% url 'website:home' %}" target="_blank" class="btn btn-outline-primary gs-btn-lg">
+        <i class="bi bi-box-arrow-up-right me-1"></i>View Public Website
+    </a>
+</div>
+
+<div class="row g-3">
+    {% if can_edit_homepage %}
+    <div class="col-md-6 col-lg-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="gs-icon-box mb-3"><i class="bi bi-house-gear-fill"></i></span>
+                <h2 class="h5 fw-bold">Homepage, About &amp; Academics</h2>
+                <p class="small text-muted">Edit hero banner, welcome text, Director's message, facilities, and toggle sections.</p>
+            </div>
+            <a href="{% url 'website_cms:homepage' %}" class="btn btn-primary gs-btn-lg w-100">Manage Sections</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="col-md-6 col-lg-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="gs-icon-box mb-3"><i class="bi bi-megaphone-fill"></i></span>
+                <h2 class="h5 fw-bold">Notices ({{ notices_count }})</h2>
+                <p class="small text-muted">Add, edit, publish, unpublish, or archive school notices.</p>
+            </div>
+            <a href="{% url 'website_cms:notices' %}" class="btn btn-primary gs-btn-lg w-100">Manage Notices</a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="gs-icon-box mb-3"><i class="bi bi-images"></i></span>
+                <h2 class="h5 fw-bold">Photo Gallery ({{ gallery_count }})</h2>
+                <p class="small text-muted">Upload genuine school photos (JPG/PNG/WEBP, max 2 MB) by category.</p>
+            </div>
+            <a href="{% url 'website_cms:gallery' %}" class="btn btn-primary gs-btn-lg w-100">Manage Gallery</a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="gs-icon-box mb-3"><i class="bi bi-envelope-paper-fill"></i></span>
+                <h2 class="h5 fw-bold">Admission Inquiries ({{ inquiries_open }} Open)</h2>
+                <p class="small text-muted">Review parent admission inquiries submitted on the public Contact page.</p>
+            </div>
+            <a href="{% url 'website_cms:inquiries' %}" class="btn btn-primary gs-btn-lg w-100">View Inquiries</a>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="gs-icon-box mb-3"><i class="bi bi-telephone-fill"></i></span>
+                <h2 class="h5 fw-bold">Contact Details</h2>
+                <p class="small text-muted">Update public address, phone number, email, and office hours.</p>
+            </div>
+            <a href="{% url 'website_cms:contact' %}" class="btn btn-primary gs-btn-lg w-100">Edit Contact Info</a>
+        </div>
+    </div>
+
+    {% if can_edit_homepage %}
+    <div class="col-md-6 col-lg-4">
+        <div class="gs-card gs-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="gs-icon-box mb-3"><i class="bi bi-journal-text"></i></span>
+                <h2 class="h5 fw-bold">CMS Audit Log</h2>
+                <p class="small text-muted">Track who created, edited, published, or deleted website content.</p>
+            </div>
+            <a href="{% url 'website_cms:audit_log' %}" class="btn btn-outline-primary gs-btn-lg w-100">View Audit Log</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

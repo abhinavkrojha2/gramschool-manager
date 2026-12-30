@@ -1,0 +1,329 @@
+{% extends 'website/public_base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block full_bleed_hero %}
+<section class="usps-hero-banner"
+         style="background-image: url('{% if ws.hero_image %}{{ ws.hero_image.url }}{% else %}{% static "images/website/photos/campus-building.jpg" %}{% endif %}');">
+    <div class="usps-hero-overlay"></div>
+    <div class="container usps-hero-content py-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <p class="text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.1em; color: #BFDBFE;">
+                    {% if ui_lang == 'hi' %}मंगलपुर गुदरिया • नौतन • पश्चिम चंपारण, बिहार{% else %}Mangalpur Gudaria • Block Nautan • West Champaran, Bihar{% endif %}
+                </p>
+                <h1 class="display-4 fw-bold mb-3">
+                    {% if ui_lang == 'hi' %}{{ ws.hero_title_hi }}{% else %}{{ ws.hero_title }}{% endif %}
+                </h1>
+                <p class="fs-5 opacity-90 mb-4" style="max-width: 620px;">
+                    {% if ui_lang == 'hi' %}{{ ws.hero_subtitle_hi }}{% else %}{{ ws.hero_subtitle }}{% endif %}
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="#welcome-section" class="btn btn-light text-primary fw-bold btn-lg px-4">
+                        {% if ui_lang == 'hi' %}विद्यालय जानें{% else %}Explore Our School{% endif %}
+                    </a>
+                    <a href="{% url 'website:contact' %}" class="btn btn-outline-light btn-lg px-4">
+                        {% if ui_lang == 'hi' %}प्रवेश पूछताछ{% else %}Admission Enquiry{% endif %}
+                    </a>
+                </div>
+                {% if not ws.hero_image %}
+                    <p class="small opacity-75 mt-3 mb-0">
+                        <i class="bi bi-camera me-1"></i>Illustrative educational photograph — genuine campus photos can be uploaded in Website Management.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- C. Welcome & Director's Message -->
+<section id="welcome-section" class="py-4 py-md-5">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6">
+            <div class="usps-photo-frame shadow-sm" style="height: 360px;">
+                {% if ws.about_image %}
+                    <img src="{{ ws.about_image.url }}" alt="U S Public School" loading="lazy">
+                {% else %}
+                    <img src="{% static 'images/website/photos/classroom-teaching.jpg' %}" alt="Illustrative classroom teaching photograph" loading="lazy">
+                {% endif %}
+            </div>
+            {% if not ws.about_image %}
+                <small class="text-muted d-block mt-2">Illustrative educational photograph (stock image).</small>
+            {% endif %}
+        </div>
+        <div class="col-lg-6">
+            <div class="small fw-bold text-uppercase text-primary mb-2" style="letter-spacing: 0.08em;">
+                {% if ui_lang == 'hi' %}स्वागत संदेश{% else %}Welcome to U S Public School{% endif %}
+            </div>
+            <h2 class="h2 fw-bold mb-3" style="color: #0A2540;">
+                {% if ui_lang == 'hi' %}{{ ws.welcome_title_hi }}{% else %}{{ ws.welcome_title }}{% endif %}
+            </h2>
+            <p class="text-muted mb-4">
+                {% if ui_lang == 'hi' %}{{ ws.welcome_text_hi }}{% else %}{{ ws.welcome_text }}{% endif %}
+            </p>
+            <div class="usps-quote-block py-1">
+                <p class="mb-2 fst-italic text-dark">
+                    "{% if ui_lang == 'hi' %}{{ ws.director_message_hi }}{% else %}{{ ws.director_message }}{% endif %}"
+                </p>
+                <div class="fw-bold small" style="color: #0A2540;">— {{ profile.director_name }}</div>
+                <div class="small text-muted">{% if ui_lang == 'hi' %}निदेशक, यू एस पब्लिक स्कूल{% else %}Director, U S Public School{% endif %}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- F. Verified School Highlights Band -->
+<section class="usps-navy-band rounded-3 p-4 p-md-5 my-4">
+    <div class="row text-center g-4">
+        <div class="col-6 col-md-3 border-end border-secondary">
+            <div class="display-6 fw-bold">1 – 8</div>
+            <div class="small opacity-75">{% if ui_lang == 'hi' %}कक्षाएं (एकल सेक्शन){% else %}Classes (No Separate Sections){% endif %}</div>
+        </div>
+        <div class="col-6 col-md-3 border-end border-secondary">
+            <div class="display-6 fw-bold">2</div>
+            <div class="small opacity-75">{% if ui_lang == 'hi' %}हिन्दी एवं अंग्रेजी माध्यम{% else %}Hindi &amp; English Medium{% endif %}</div>
+        </div>
+        <div class="col-6 col-md-3 border-end border-secondary">
+            <div class="display-6 fw-bold">15</div>
+            <div class="small opacity-75">{% if ui_lang == 'hi' %}शिक्षक (~200 छात्र){% else %}Teachers (~200 Students){% endif %}</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="display-6 fw-bold">4</div>
+            <div class="small opacity-75">{% if ui_lang == 'hi' %}वार्षिक परीक्षाएं{% else %}Exams per Academic Year{% endif %}</div>
+        </div>
+    </div>
+</section>
+
+<!-- D. Academics (Classes 1 to 8) -->
+<section class="py-5 border-bottom">
+    <div class="row g-5 align-items-center">
+        <div class="col-lg-6 order-lg-2">
+            <div class="usps-photo-frame shadow-sm" style="height: 340px;">
+                <img src="{% static 'images/website/photos/study-reading.jpg' %}" alt="Illustrative study and reading photograph" loading="lazy">
+            </div>
+            <small class="text-muted d-block mt-2">Illustrative educational photograph (stock image).</small>
+        </div>
+        <div class="col-lg-6 order-lg-1">
+            <div class="small fw-bold text-uppercase text-primary mb-2" style="letter-spacing: 0.08em;">
+                {% if ui_lang == 'hi' %}शैक्षणिक संरचना{% else %}Academics{% endif %}
+            </div>
+            <h2 class="h2 fw-bold mb-3" style="color: #0A2540;">
+                {% if ui_lang == 'hi' %}कक्षा 1 से 8 तक की शिक्षा{% else %}Classes 1 to 8 — Learning &amp; Assessment{% endif %}
+            </h2>
+            <p class="text-muted mb-4">
+                {% if ui_lang == 'hi' %}{{ ws.academics_intro_hi }}{% else %}{{ ws.academics_intro }}{% endif %}
+            </p>
+            <div class="row g-2 mb-4">
+                {% for cls in classes %}
+                <div class="col-3">
+                    <div class="py-2 px-2 bg-light border rounded text-center small fw-semibold" style="color: #0A2540;">
+                        {{ cls.name_en }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'website:academics' %}" class="btn usps-btn-primary">
+                    {% if ui_lang == 'hi' %}पाठ्यक्रम देखें{% else %}View Curriculum{% endif %}
+                </a>
+                <a href="{% url 'website:fees_info' %}" class="btn btn-outline-primary">
+                    {% if ui_lang == 'hi' %}शुल्क संरचना{% else %}Fee Structure{% endif %}
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- E. Learning Environment (Asymmetric Photo Storytelling) -->
+{% if ws.show_activities_section %}
+<section class="py-5 border-bottom">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+            <div class="small fw-bold text-uppercase text-primary mb-2" style="letter-spacing: 0.08em;">
+                {% if ui_lang == 'hi' %}सीखने का वातावरण{% else %}Learning Environment{% endif %}
+            </div>
+            <h2 class="h2 fw-bold mb-3" style="color: #0A2540;">
+                {% if ui_lang == 'hi' %}सीखना, बढ़ना और आगे बढ़ना{% else %}Learning, Growing and Moving Forward{% endif %}
+            </h2>
+            <p class="text-muted mb-3">
+                {% if ui_lang == 'hi' %}{{ ws.activities_intro_hi }}{% else %}{{ ws.activities_intro }}{% endif %}
+            </p>
+            <p class="text-muted small mb-0">
+                {% if ui_lang == 'hi' %}{{ ws.about_intro_hi }}{% else %}{{ ws.about_intro }}{% endif %}
+            </p>
+        </div>
+        <div class="col-lg-7">
+            <div class="row g-3">
+                <div class="col-7">
+                    <div class="usps-photo-frame usps-photo-zoom shadow-sm" style="height: 290px;">
+                        <img src="{% static 'images/website/photos/children-learning.jpg' %}" alt="Illustrative children learning photograph" loading="lazy">
+                    </div>
+                </div>
+                <div class="col-5">
+                    <div class="usps-photo-frame usps-photo-zoom shadow-sm" style="height: 290px;">
+                        <img src="{% static 'images/website/photos/classroom-desks.jpg' %}" alt="Illustrative classroom desks photograph" loading="lazy">
+                    </div>
+                </div>
+            </div>
+            <small class="text-muted d-block mt-2">Illustrative educational photographs (stock images).</small>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- G. Photo Gallery Preview with Lightbox -->
+{% if ws.show_gallery_section %}
+<section class="py-5 border-bottom">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <div class="small fw-bold text-uppercase text-primary mb-1" style="letter-spacing: 0.08em;">
+                {% if ui_lang == 'hi' %}गैलरी{% else %}Photo Gallery{% endif %}
+            </div>
+            <h2 class="h3 fw-bold mb-0" style="color: #0A2540;">
+                {% if ui_lang == 'hi' %}विद्यालय की झलकियां{% else %}Glimpses of School Life{% endif %}
+            </h2>
+        </div>
+        <a href="{% url 'website:gallery' %}" class="btn btn-sm btn-outline-primary">
+            {% if ui_lang == 'hi' %}पूरी गैलरी देखें{% else %}View Full Gallery{% endif %}
+        </a>
+    </div>
+
+    <div class="row g-3">
+        {% for item in gallery_preview %}
+        <div class="col-6 col-md-4">
+            <div class="usps-photo-frame usps-photo-zoom border shadow-sm" style="height: 210px; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#galleryLightbox"
+                 data-img="{% if item.image %}{{ item.image.url }}{% else %}{% static 'images/website/photos/classroom-teaching.jpg' %}{% endif %}"
+                 data-title="{{ item.title }}">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+                {% else %}
+                    <img src="{% static 'images/website/photos/classroom-teaching.jpg' %}" alt="{{ item.title }}" loading="lazy">
+                {% endif %}
+            </div>
+            <div class="small fw-semibold mt-2" style="color: #0A2540;">{{ item.title }}</div>
+        </div>
+        {% empty %}
+        <div class="col-6 col-md-3">
+            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#galleryLightbox"
+                 data-img="{% static 'images/website/photos/classroom-teaching.jpg' %}" data-title="Classroom Teaching (Illustrative Stock Photo)">
+                <img src="{% static 'images/website/photos/classroom-teaching.jpg' %}" alt="Illustrative classroom photo" loading="lazy">
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#galleryLightbox"
+                 data-img="{% static 'images/website/photos/children-learning.jpg' %}" data-title="Primary Learning (Illustrative Stock Photo)">
+                <img src="{% static 'images/website/photos/children-learning.jpg' %}" alt="Illustrative learning photo" loading="lazy">
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#galleryLightbox"
+                 data-img="{% static 'images/website/photos/study-reading.jpg' %}" data-title="Reading &amp; Study (Illustrative Stock Photo)">
+                <img src="{% static 'images/website/photos/study-reading.jpg' %}" alt="Illustrative reading photo" loading="lazy">
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#galleryLightbox"
+                 data-img="{% static 'images/website/photos/classroom-desks.jpg' %}" data-title="Classroom Space (Illustrative Stock Photo)">
+                <img src="{% static 'images/website/photos/classroom-desks.jpg' %}" alt="Illustrative classroom space" loading="lazy">
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- H & I. Latest Notices & Admission Enquiry -->
+<section class="py-5">
+    <div class="row g-5">
+        {% if ws.show_notices_section %}
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h3 fw-bold mb-0" style="color: #0A2540;">
+                    {% if ui_lang == 'hi' %}सूचना एवं घोषणाएं{% else %}Notices &amp; Announcements{% endif %}
+                </h2>
+                <a href="{% url 'website:notices' %}" class="small fw-semibold text-decoration-none" style="color: #0D47A1;">
+                    {% if ui_lang == 'hi' %}सभी देखें →{% else %}View All →{% endif %}
+                </a>
+            </div>
+            {% for n in latest_notices %}
+                <div class="py-3 border-bottom">
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                        <strong style="color: #0A2540;">{% if ui_lang == 'hi' and n.title_hi %}{{ n.title_hi }}{% else %}{{ n.title }}{% endif %}</strong>
+                        <small class="text-muted text-nowrap">{{ n.published_date }}</small>
+                    </div>
+                    <p class="small text-muted mb-0 mt-1">{% if ui_lang == 'hi' and n.content_hi %}{{ n.content_hi|truncatewords:24 }}{% else %}{{ n.content|truncatewords:24 }}{% endif %}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted py-3 border-top border-bottom">
+                    {% if ui_lang == 'hi' %}अभी कोई नई सूचना प्रकाशित नहीं है।{% else %}No notices published at the moment.{% endif %}
+                </p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="{% if ws.show_notices_section %}col-lg-5{% else %}col-12{% endif %}">
+            <div class="usps-light-band rounded-3 p-4">
+                <h2 class="h4 fw-bold mb-2" style="color: #0A2540;">
+                    {% if ui_lang == 'hi' %}प्रवेश पूछताछ{% else %}Admissions for Classes 1 to 8{% endif %}
+                </h2>
+                <p class="small text-muted mb-3">
+                    U S Public School, {{ profile.address }} – {{ profile.pin_code }}
+                </p>
+                <div class="small mb-4">
+                    <div class="mb-1"><strong>{% if ui_lang == 'hi' %}सत्र:{% else %}Session:{% endif %}</strong> {{ profile.current_academic_year }}</div>
+                    <div class="mb-1"><strong>{% if ui_lang == 'hi' %}फ़ोन:{% else %}Phone:{% endif %}</strong> {{ profile.phone|default:"[Contact Number — To be updated]" }}</div>
+                    <div class="mb-1"><strong>{% if ui_lang == 'hi' %}ईमेल:{% else %}Email:{% endif %}</strong> {{ profile.email|default:"[Email — To be updated]" }}</div>
+                    <div><strong>{% if ui_lang == 'hi' %}कार्यालय समय:{% else %}Office Hours:{% endif %}</strong> {{ profile.office_hours|default:"[Office Hours — To be updated]" }}</div>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'website:contact' %}" class="btn usps-btn-primary">
+                        {% if ui_lang == 'hi' %}प्रवेश पूछताछ फॉर्म भरें{% else %}Submit Admission Enquiry{% endif %}
+                    </a>
+                    <a href="{% url 'website:fees_info' %}" class="btn btn-outline-primary">
+                        {% if ui_lang == 'hi' %}शुल्क संरचना देखें{% else %}View Fee Structure{% endif %}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="galleryLightbox" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="lightboxTitle">Photo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-2 text-center bg-dark">
+                <img src="" id="lightboxImg" alt="Gallery Preview" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('galleryLightbox');
+    if (modal) {
+        modal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+            document.getElementById('lightboxImg').src = trigger.getAttribute('data-img') || '';
+            document.getElementById('lightboxTitle').textContent = trigger.getAttribute('data-title') || 'Photo';
+        });
+    }
+});
+</script>
+{% endblock %}

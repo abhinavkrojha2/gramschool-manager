@@ -2,6 +2,8 @@ import csv
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Max, Q
 from django.http import HttpResponse
@@ -9,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.core.models import SchoolProfile, User
 from apps.core.permissions import role_required
+from apps.fees.models import FeePayment
 
 from .forms import StudentForm
 from .models import SchoolClass, Student
@@ -22,21 +25,35 @@ def _generate_next_admission_number() -> str:
     return f'USPS-2026-{count:03d}'
 
 
-@login_required
+def _get_allowed_classes(user):
+    if user.is_principal or user.is_office_staff or user.is_superuser:
+        return SchoolClass.objects.all()
+    teacher_profile = getattr(user, 'teacher_profile', None)
+    if teacher_profile is not None:
+        return teacher_profile.assigned_classes.all().order_by('number')
+    return SchoolClass.objects.none()
+
+
+@role_required(User.Role.PRINCIPAL, User.Role.OFFICE_STAFF, User.Role.TEACHER)
 def student_list(request):
-    """Display searchable, class-filterable student directory (Classes 1–8)."""
+    """Display searchable, class-filterable student directory (scoped for Teachers)."""
     query = request.GET.get('q', '').strip()
     class_id = request.GET.get('class_id', '').strip()
     status = request.GET.get('status', 'active').strip()
 
-    students = Student.objects.select_related('school_class')
+    allowed_classes = _get_allowed_classes(request.user)
+    students = Student.objects.select_related('school_class').filter(school_class__in=allowed_classes)
 
     if status == 'active':
         students = students.filter(is_active=True)
     elif status == 'inactive':
         students = students.filter(is_active=False)
+    elif status in {c[0] for c in Student.Status.choices}:
+        students = students.filter(status=status)
 
     if class_id.isdigit():
+        if not allowed_classes.filter(id=int(class_id)).exists() and SchoolClass.objects.filter(id=int(class_id)).exists():
+            raise PermissionDenied('You can only view students in your assigned classes.')
         students = students.filter(school_class_id=int(class_id))
 
     if query:
@@ -47,20 +64,25 @@ def student_list(request):
             | Q(phone__icontains=query)
         )
 
-    classes = SchoolClass.objects.all()
+    total_count = students.count()
+    paginator = Paginator(students, 25)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    classes = allowed_classes
     can_manage = request.user.is_principal or request.user.is_office_staff
 
     return render(
         request,
         'students/student_list.html',
         {
-            'students': students,
+            'students': page_obj,
+            'page_obj': page_obj,
             'classes': classes,
             'query': query,
             'selected_class': int(class_id) if class_id.isdigit() else None,
             'selected_status': status,
             'can_manage': can_manage,
-            'total_count': students.count(),
+            'total_count': total_count,
         },
     )
 
@@ -91,15 +113,22 @@ def student_admit(request):
     )
 
 
-@login_required
+@role_required(User.Role.PRINCIPAL, User.Role.OFFICE_STAFF, User.Role.TEACHER)
 def student_detail(request, pk):
-    """Show detailed student profile."""
+    """Show detailed student profile (object-level class check for Teachers)."""
     student = get_object_or_404(Student.objects.select_related('school_class'), pk=pk)
+    allowed_classes = _get_allowed_classes(request.user)
+    if not allowed_classes.filter(id=student.school_class_id).exists():
+        raise PermissionDenied('You can only view students in your assigned classes.')
     can_manage = request.user.is_principal or request.user.is_office_staff
+    fee_history = (
+        FeePayment.objects.filter(student=student).order_by('-payment_date', '-id')
+        if can_manage else None
+    )
     return render(
         request,
         'students/student_detail.html',
-        {'student': student, 'can_manage': can_manage},
+        {'student': student, 'can_manage': can_manage, 'fee_history': fee_history},
     )
 
 
@@ -121,12 +150,9 @@ def student_edit(request, pk):
     )
 
 
-@login_required
+@role_required(User.Role.PRINCIPAL, User.Role.OFFICE_STAFF)
 def student_export_csv(request):
     """Export active students list to UTF-8 BOM CSV for Excel."""
-    if not (request.user.is_principal or request.user.is_office_staff):
-        from django.core.exceptions import PermissionDenied
-        raise PermissionDenied('Only Principal or Office Staff can export student records.')
 
     response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
     response['Content-Disposition'] = 'attachment; filename="usps-students.csv"'
@@ -193,7 +219,7 @@ def student_promote(request):
                     # Class 8 graduation
                     promoted_count = Student.objects.filter(
                         id__in=selected_ids, school_class=from_class, is_active=True
-                    ).update(is_active=False)
+                    ).update(status=Student.Status.PASSED_OUT, is_active=False)
 
             messages.success(
                 request,

@@ -19,15 +19,20 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.core import views as core_views
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('apps.core.urls')),
-    path('students/', include('apps.students.urls')),
-    path('teachers/', include('apps.teachers.urls')),
-    path('attendance/', include('apps.attendance.urls')),
-    path('fees/', include('apps.fees.urls')),
-    path('exams/', include('apps.exams.urls')),
-    path('timetable/', include('apps.timetable.urls')),
+    path('sw.js', core_views.service_worker, name='service_worker'),
+    path('', include('apps.website.urls')),
+    path('erp/', include('apps.core.urls')),
+    path('erp/website/', include('apps.website.cms_urls')),
+    path('erp/students/', include('apps.students.urls')),
+    path('erp/teachers/', include('apps.teachers.urls')),
+    path('erp/attendance/', include('apps.attendance.urls')),
+    path('erp/fees/', include('apps.fees.urls')),
+    path('erp/exams/', include('apps.exams.urls')),
+    path('erp/timetable/', include('apps.timetable.urls')),
 ]
 
 if settings.DEBUG:

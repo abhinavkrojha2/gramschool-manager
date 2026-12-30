@@ -1,0 +1,49 @@
+{% extends 'website/public_base.html' %}
+
+{% block title %}Notices{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 fw-bold mb-1" style="color: #0A2540;">
+        {% if ui_lang == 'hi' %}सूचना पट्ट (Notices){% else %}Notice Board{% endif %}
+    </h1>
+    <p class="text-muted mb-0">
+        {% if ui_lang == 'hi' %}विद्यालय की आधिकारिक सूचनाएं एवं घोषणाएं{% else %}Official school announcements and circulars{% endif %}
+    </p>
+</div>
+
+<div class="row g-3">
+    {% for n in notices %}
+    <div class="col-12">
+        <div class="usps-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    {% if n.is_pinned %}
+                        <span class="badge bg-primary">{% if ui_lang == 'hi' %}महत्वपूर्ण{% else %}Pinned{% endif %}</span>
+                    {% endif %}
+                    <h2 class="h5 fw-bold mb-0" style="color: #0A2540;">
+                        {% if ui_lang == 'hi' and n.title_hi %}{{ n.title_hi }}{% else %}{{ n.title }}{% endif %}
+                    </h2>
+                </div>
+                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ n.published_date }}</small>
+            </div>
+            <p class="mb-0 text-muted">
+                {% if ui_lang == 'hi' and n.content_hi %}{{ n.content_hi|linebreaksbr }}{% else %}{{ n.content|linebreaksbr }}{% endif %}
+            </p>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="usps-card p-5 text-center text-muted">
+            <i class="bi bi-megaphone fs-1 d-block mb-2 text-primary"></i>
+            <h2 class="h5 fw-bold" style="color: #0A2540;">
+                {% if ui_lang == 'hi' %}अभी कोई सूचना नहीं है{% else %}No Notices Published Yet{% endif %}
+            </h2>
+            <p class="small mb-0">
+                {% if ui_lang == 'hi' %}नई सूचनाएं यहाँ प्रकाशित की जाएंगी।{% else %}School notices and exam circulars will appear here once published.{% endif %}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

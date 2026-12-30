@@ -21,7 +21,7 @@ class StudentForm(forms.ModelForm):
             'address',
             'admission_date',
             'academic_year',
-            'is_active',
+            'status',
         ]
         widgets = {
             'date_of_birth': forms.DateInput(attrs={'type': 'date'}),

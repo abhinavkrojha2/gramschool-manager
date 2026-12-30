@@ -1,0 +1,18 @@
+{
+  "name": "US Public School",
+  "short_name": "USPS ERP",
+  "description": "US Public School ERP — Offline-ready Attendance & School Management",
+  "start_url": "/erp/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EEF4FC",
+  "theme_color": "#0A2540",
+  "icons": [
+    {
+      "src": "/static/images/school-logo-placeholder.svg",
+      "sizes": "120x120",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

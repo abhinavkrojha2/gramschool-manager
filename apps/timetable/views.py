@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from apps.core.models import User
 from apps.core.permissions import role_required
@@ -10,12 +12,22 @@ from .forms import TimetableSlotForm
 from .models import TimetableSlot
 
 
-@login_required
+@role_required(User.Role.PRINCIPAL, User.Role.OFFICE_STAFF, User.Role.TEACHER)
 def timetable_view(request):
-    """Display class-wise weekly timetable grid (Monday–Saturday)."""
-    classes = SchoolClass.objects.all()
+    """Display class-wise weekly timetable grid (scoped to assigned classes for Teachers)."""
+    if request.user.is_principal or request.user.is_office_staff or request.user.is_superuser:
+        classes = SchoolClass.objects.all()
+    else:
+        teacher_profile = getattr(request.user, 'teacher_profile', None)
+        classes = teacher_profile.assigned_classes.all().order_by('number') if teacher_profile else SchoolClass.objects.none()
+
     class_id = request.GET.get('class_id', '')
-    selected_class = classes.filter(id=int(class_id)).first() if class_id.isdigit() else classes.first()
+    if class_id.isdigit():
+        selected_class = classes.filter(id=int(class_id)).first()
+        if selected_class is None and SchoolClass.objects.filter(id=int(class_id)).exists():
+            raise PermissionDenied('You can only view timetables for your assigned classes.')
+    else:
+        selected_class = classes.first()
 
     days = TimetableSlot.DayOfWeek.choices
     periods = range(1, 7)
@@ -59,6 +71,6 @@ def timetable_manage(request):
             },
         )
         messages.success(request, f'Saved timetable slot: {slot}')
-        return redirect(f"/timetable/?class_id={slot.school_class_id}")
+        return redirect(f"{reverse('timetable:view')}?class_id={slot.school_class_id}")
 
     return render(request, 'timetable/timetable_form.html', {'form': form})

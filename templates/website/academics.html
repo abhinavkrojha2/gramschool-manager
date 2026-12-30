@@ -1,0 +1,76 @@
+{% extends 'website/public_base.html' %}
+
+{% block title %}Academics{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 fw-bold" style="color: #0A2540;">
+        {% if ui_lang == 'hi' %}शैक्षणिक व्यवस्था (कक्षा 1–8){% else %}Academics (Classes 1 to 8){% endif %}
+    </h1>
+    <p class="text-muted mb-0">
+        {% if ui_lang == 'hi' %}
+            हिन्दी एवं अंग्रेजी माध्यम • प्रति वर्ष 4 परीक्षाएं
+        {% else %}
+            Hindi &amp; English Medium • 4 Examinations per Academic Year
+        {% endif %}
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="usps-card p-4 h-100">
+            <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
+                <i class="bi bi-layers me-2"></i>
+                {% if ui_lang == 'hi' %}कक्षाएं (1 से 8){% else %}Classes Offered{% endif %}
+            </h2>
+            <div class="row g-2">
+                {% for cls in classes %}
+                <div class="col-6">
+                    <div class="p-3 bg-light rounded-3 border">
+                        <strong style="color: #0A2540;">{{ cls.name_en }}</strong>
+                        <small class="d-block text-muted">{{ cls.name_hi }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small">Classes 1 to 8 (No separate sections).</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="usps-card p-4 mb-4">
+            <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
+                <i class="bi bi-book me-2"></i>
+                {% if ui_lang == 'hi' %}मुख्य विषय{% else %}Core Subjects{% endif %}
+            </h2>
+            <div class="d-flex flex-wrap gap-2">
+                {% for subj in subjects %}
+                    <span class="badge bg-primary-subtle text-primary fs-6 fw-semibold px-3 py-2">
+                        {% if ui_lang == 'hi' %}{{ subj.name_hi }}{% else %}{{ subj.name_en }}{% endif %}
+                    </span>
+                {% empty %}
+                    <span class="text-muted small">Hindi, English, Mathematics, Science, Social Studies.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="usps-card p-4">
+            <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
+                <i class="bi bi-calendar2-check me-2"></i>
+                {% if ui_lang == 'hi' %}वार्षिक परीक्षा प्रणाली (4 परीक्षाएं){% else %}Examination Schedule (4 Exams / Year){% endif %}
+            </h2>
+            <ul class="list-group list-group-flush small">
+                {% for ex in exams %}
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <strong>{% if ui_lang == 'hi' %}{{ ex.name_hi }}{% else %}{{ ex.name_en }}{% endif %}</strong>
+                    <span class="text-muted">{{ ex.start_date|default:ex.academic_year }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0 text-muted">4 scheduled examinations per academic year.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

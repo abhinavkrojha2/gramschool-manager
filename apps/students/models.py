@@ -26,6 +26,11 @@ class Student(models.Model):
         FEMALE = 'F', 'Girl / छात्रा'
         OTHER = 'O', 'Other / अन्य'
 
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active / सक्रिय'
+        TRANSFERRED = 'TRANSFERRED', 'Transferred / स्थानांतरित'
+        PASSED_OUT = 'PASSED_OUT', 'Passed Out / उत्तीर्ण'
+
     admission_number = models.CharField(max_length=30, unique=True)
     roll_number = models.PositiveSmallIntegerField()
     full_name = models.CharField(max_length=150)
@@ -42,9 +47,14 @@ class Student(models.Model):
     academic_year = models.CharField(max_length=20, default='2026-27')
     phone = models.CharField(max_length=15)
     address = models.TextField(blank=True)
+    status = models.CharField(max_length=15, choices=Status.choices, default=Status.ACTIVE)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        self.is_active = self.status == self.Status.ACTIVE
+        super().save(*args, **kwargs)
 
     class Meta:
         ordering = ['school_class__number', 'roll_number', 'full_name']
