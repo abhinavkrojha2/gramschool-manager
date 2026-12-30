@@ -162,6 +162,7 @@ class GalleryItem(models.Model):
     image = models.FileField(
         upload_to='gallery/', blank=True, null=True, validators=[validate_image_file]
     )
+    static_image = models.CharField(max_length=200, blank=True)
     caption = models.TextField(blank=True)
     is_published = models.BooleanField(default=True)
     is_deleted = models.BooleanField(default=False)

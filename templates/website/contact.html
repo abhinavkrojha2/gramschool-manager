@@ -25,19 +25,19 @@
             </p>
             <div class="border-top pt-3 small">
                 <div class="mb-2">
-                    <strong>{% if ui_lang == 'hi' %}निदेशक:{% else %}Director:{% endif %}</strong> Mr. Manmohan Ojha
+                    <strong>{% if ui_lang == 'hi' %}निदेशक:{% else %}Director:{% endif %}</strong> {{ profile.director_name|default:"Mr. Manmohan Ojha" }}
                 </div>
                 <div class="mb-2">
                     <strong>{% if ui_lang == 'hi' %}फ़ोन:{% else %}Phone:{% endif %}</strong>
-                    <span class="text-muted">[School Phone — To be updated]</span>
+                    <span>{{ profile.phone|default:"[School Phone — To be updated]" }}</span>
                 </div>
                 <div class="mb-2">
                     <strong>{% if ui_lang == 'hi' %}ईमेल:{% else %}Email:{% endif %}</strong>
-                    <span class="text-muted">[School Email — To be updated]</span>
+                    <span>{{ profile.email|default:"[School Email — To be updated]" }}</span>
                 </div>
                 <div>
                     <strong>{% if ui_lang == 'hi' %}कार्यालय समय:{% else %}Office Hours:{% endif %}</strong>
-                    <span class="text-muted">[Office Hours — To be updated]</span>
+                    <span>{{ profile.office_hours|default:"[Office Hours — To be updated]" }}</span>
                 </div>
             </div>
         </div>

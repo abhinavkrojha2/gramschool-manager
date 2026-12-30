@@ -1,4 +1,5 @@
 {% extends 'website/public_base.html' %}
+{% load static %}
 
 {% block title %}Gallery{% endblock %}
 
@@ -9,7 +10,7 @@
             {% if ui_lang == 'hi' %}विद्यालय गैलरी{% else %}School Gallery{% endif %}
         </h1>
         <p class="text-muted mb-0">
-            {% if ui_lang == 'hi' %}परिसर, कक्षाएं एवं विद्यालय कार्यक्रम{% else %}Campus, classrooms, and school activities{% endif %}
+            {% if ui_lang == 'hi' %}परिसर, कक्षाएं, खेलकूद एवं विद्यालय कार्यक्रम (डेमो तस्वीरें){% else %}Campus, classrooms, sports, and school activities{% endif %}
         </p>
     </div>
 
@@ -25,17 +26,22 @@
     </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-3 g-md-4">
     {% for item in items %}
     <div class="col-12 col-sm-6 col-lg-4">
-        <div class="usps-card usps-card-hover overflow-hidden h-100">
-            {% if item.image %}
-                <img src="{{ item.image.url }}" alt="{{ item.title }}" class="w-100" style="aspect-ratio: 16 / 10; object-fit: cover;">
-            {% else %}
-                <div class="bg-light d-flex align-items-center justify-content-center" style="aspect-ratio: 16 / 10;">
-                    <i class="bi bi-image fs-1 text-muted"></i>
-                </div>
-            {% endif %}
+        <div class="usps-card overflow-hidden h-100">
+            <div class="usps-photo-frame usps-photo-zoom" style="aspect-ratio: 16 / 10; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#galleryPageLightbox"
+                 data-img="{% if item.image %}{{ item.image.url }}{% elif item.static_image %}{% static item.static_image %}{% else %}{% static 'images/website/demo/demo-campus.jpg' %}{% endif %}"
+                 data-title="{% if ui_lang == 'hi' and item.title_hi %}{{ item.title_hi }}{% else %}{{ item.title }}{% endif %}">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy">
+                {% elif item.static_image %}
+                    <img src="{% static item.static_image %}" alt="{{ item.title }}" loading="lazy">
+                {% else %}
+                    <img src="{% static 'images/website/demo/demo-campus.jpg' %}" alt="{{ item.title }}" loading="lazy">
+                {% endif %}
+            </div>
             <div class="p-3">
                 <span class="badge bg-primary-subtle text-primary mb-2">{{ item.get_category_display }}</span>
                 <h2 class="h6 fw-bold mb-1" style="color: #0A2540;">
@@ -55,10 +61,40 @@
                 {% if ui_lang == 'hi' %}गैलरी फ़ोटो जल्द उपलब्ध होंगी{% else %}Gallery Photos Coming Soon{% endif %}
             </h2>
             <p class="small mb-0">
-                {% if ui_lang == 'hi' %}विद्यालय की तस्वीरें एडमिन पैनल से जोड़ी जा सकती हैं।{% else %}School photos can be uploaded and published from Django Admin.{% endif %}
+                {% if ui_lang == 'hi' %}विद्यालय की तस्वीरें वेबसाइट प्रबंधन पैनल से जोड़ी जा सकती हैं।{% else %}School photos can be uploaded and published from Website Management.{% endif %}
             </p>
         </div>
     </div>
     {% endfor %}
 </div>
+
+<div class="modal fade" id="galleryPageLightbox" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="galleryPageLightboxTitle">Photo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-2 text-center bg-dark">
+                <img src="" id="galleryPageLightboxImg" alt="Gallery Preview" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('galleryPageLightbox');
+    if (modal) {
+        modal.addEventListener('show.bs.modal', function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+            document.getElementById('galleryPageLightboxImg').src = trigger.getAttribute('data-img') || '';
+            document.getElementById('galleryPageLightboxTitle').textContent = trigger.getAttribute('data-title') || 'Photo';
+        });
+    }
+});
+</script>
 {% endblock %}

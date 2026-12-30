@@ -1,11 +1,12 @@
 {% extends 'website/public_base.html' %}
+{% load static %}
 
 {% block title %}About Us{% endblock %}
 
 {% block content %}
 <div class="mb-4">
     <h1 class="h2 fw-bold" style="color: #0A2540;">
-        {% if ui_lang == 'hi' %}यू एस पब्लिक स्कूल के बारे में{% else %}About US Public School{% endif %}
+        {% if ui_lang == 'hi' %}यू एस पब्लिक स्कूल के बारे में{% else %}About U S Public School{% endif %}
     </h1>
     <p class="text-muted mb-0">
         Village Mangalpur Gudaria, Block Nautan, District West Champaran, Bihar, India – 845438
@@ -14,38 +15,55 @@
 
 <div class="row g-4">
     <div class="col-lg-8">
-        <div class="usps-card p-4 mb-4">
-            <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
-                {% if ui_lang == 'hi' %}हमारा विद्यालय{% else %}School Overview{% endif %}
-            </h2>
-            <p>
-                {% if ui_lang == 'hi' %}
-                    यू एस पब्लिक स्कूल, ग्राम मंगलपुर गुदरिया, प्रखंड नौतन, जिला पश्चिम चंपारण (बिहार) में स्थित एक निजी विद्यालय है, जो कक्षा 1 से 8 तक हिन्दी एवं अंग्रेजी माध्यम में शिक्षा प्रदान करता है।
+        <div class="usps-card overflow-hidden mb-4">
+            <div class="usps-photo-frame usps-photo-welcome">
+                {% if ws.about_image %}
+                    <img src="{{ ws.about_image.url }}" alt="U S Public School" loading="lazy">
                 {% else %}
-                    US Public School is a private school located in Village Mangalpur Gudaria, Block Nautan, District West Champaran, Bihar, offering education for Classes 1 to 8 in both Hindi and English medium.
+                    <img src="{% static 'images/website/demo/demo-campus.jpg' %}" alt="U S Public School (Demo Photo)" loading="lazy">
                 {% endif %}
-            </p>
-            <div class="alert alert-light border small text-muted mb-0">
-                <i class="bi bi-info-circle me-1"></i>
-                {% if ui_lang == 'hi' %}
-                    [विद्यालय का इतिहास एवं मान्यता विवरण यहाँ जोड़ा जाएगा।]
-                {% else %}
-                    [Additional school history, vision statement, and affiliation details can be added here.]
+            </div>
+            <div class="p-4">
+                <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
+                    {% if ui_lang == 'hi' %}हमारा विद्यालय{% else %}School Overview{% endif %}
+                </h2>
+                <p class="mb-3">
+                    {% if ui_lang == 'hi' %}
+                        {{ ws.about_intro_hi }}
+                    {% else %}
+                        {{ ws.about_intro }}
+                    {% endif %}
+                </p>
+                <p class="text-muted mb-3">
+                    {% if ui_lang == 'hi' %}
+                        {{ ws.why_choose_text_hi }}
+                    {% else %}
+                        {{ ws.why_choose_text }}
+                    {% endif %}
+                </p>
+                {% if ws.about_history %}
+                <div class="alert alert-light border small text-muted mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    {% if ui_lang == 'hi' %}{{ ws.about_history_hi }}{% else %}{{ ws.about_history }}{% endif %}
+                </div>
                 {% endif %}
             </div>
         </div>
 
         <div class="usps-card p-4">
             <h2 class="h4 fw-bold mb-3" style="color: #0D47A1;">
-                {% if ui_lang == 'hi' %}नेतृत्व{% else %}School Leadership{% endif %}
+                {% if ui_lang == 'hi' %}नेतृत्व एवं निदेशक का संदेश{% else %}School Leadership &amp; Director's Message{% endif %}
             </h2>
-            <div class="d-flex align-items-center gap-3">
-                <span class="usps-icon-pill"><i class="bi bi-award-fill"></i></span>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="badge bg-primary-subtle text-primary p-3 rounded-circle fs-5"><i class="bi bi-award-fill"></i></span>
                 <div>
-                    <h3 class="h5 fw-bold mb-0" style="color: #0A2540;">Mr. Manmohan Ojha</h3>
-                    <div class="small text-muted">{% if ui_lang == 'hi' %}निदेशक एवं प्रधानाचार्य, यू एस पब्लिक स्कूल{% else %}Director, US Public School{% endif %}</div>
+                    <h3 class="h5 fw-bold mb-0" style="color: #0A2540;">{{ profile.director_name|default:"Mr. Manmohan Ojha" }}</h3>
+                    <div class="small text-muted">{% if ui_lang == 'hi' %}निदेशक एवं प्रधानाचार्य, यू एस पब्लिक स्कूल{% else %}Director &amp; Principal, U S Public School{% endif %}</div>
                 </div>
             </div>
+            <blockquote class="usps-quote-block mb-0 fst-italic text-muted">
+                "{% if ui_lang == 'hi' %}{{ ws.director_message_hi }}{% else %}{{ ws.director_message }}{% endif %}"
+            </blockquote>
         </div>
     </div>
 

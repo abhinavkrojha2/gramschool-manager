@@ -1,5 +1,5 @@
 import os
-from datetime import date, time
+from datetime import date, time, timedelta
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand, CommandError
@@ -13,7 +13,7 @@ from apps.fees.models import FeePayment, FeeStructure
 from apps.students.models import SchoolClass, Student
 from apps.teachers.models import Teacher
 from apps.timetable.models import TimetableSlot
-from apps.website.models import Notice
+from apps.website.models import AdmissionInquiry, GalleryItem, Notice, WebsiteSettings
 
 
 class Command(BaseCommand):
@@ -39,6 +39,37 @@ class Command(BaseCommand):
 
         profile = SchoolProfile.get_solo()
         today = timezone.localdate()
+
+        # Fill clean demo contact info only if currently blank
+        profile_updated = False
+        if not profile.phone:
+            profile.phone = '+91 90000 00000 (Demo)'
+            profile_updated = True
+        if not profile.email:
+            profile.email = 'demo@uspublicschool.example'
+            profile_updated = True
+        if not profile.office_hours:
+            profile.office_hours = 'Mon – Sat, 8:00 AM – 2:00 PM (Demo)'
+            profile_updated = True
+        if profile_updated:
+            profile.save()
+
+        ws = WebsiteSettings.get_solo()
+        ws_updated = False
+        if not ws.about_history or ws.about_history.startswith('[Editable'):
+            ws.about_history = (
+                'Demo Overview: U S Public School serves families in Village Mangalpur Gudaria and Block Nautan '
+                'with structured primary and middle school education for Classes 1 to 8.'
+            )
+            ws_updated = True
+        if not ws.about_history_hi or ws.about_history_hi.startswith('['):
+            ws.about_history_hi = (
+                'डेमो परिचय: यू एस पब्लिक स्कूल ग्राम मंगलपुर गुदरिया एवं प्रखंड नौतन के छात्रों को '
+                'कक्षा 1 से 8 तक सुव्यवस्थित प्रारंभिक एवं माध्यमिक शिक्षा प्रदान करता है।'
+            )
+            ws_updated = True
+        if ws_updated:
+            ws.save()
 
         # 1. Separate demo accounts with unique, non-shared passwords
         account_specs = [
@@ -82,56 +113,82 @@ class Command(BaseCommand):
             classes.append(cls)
         class_map = {c.number: c for c in classes}
 
-        # 3. 24 Fictional Students (3 per class)
+        # 3. 40 Fictional Students (5 per class across Classes 1 to 8)
         fictional_students = [
             ('Aarav Demo', 'Ramesh Demo', 'Sita Demo', 'M'),
             ('Ananya Demo', 'Mahesh Demo', 'Geeta Demo', 'F'),
             ('Rohan Demo', 'Suresh Demo', 'Kavita Demo', 'M'),
             ('Priya Demo', 'Dinesh Demo', 'Meena Demo', 'F'),
+            ('Vivek Demo', 'Prakash Demo', 'Savita Demo', 'M'),
             ('Aditya Demo', 'Rajesh Demo', 'Sunita Demo', 'M'),
             ('Neha Demo', 'Vinod Demo', 'Rekha Demo', 'F'),
             ('Vikash Demo', 'Naresh Demo', 'Anita Demo', 'M'),
             ('Kajal Demo', 'Santosh Demo', 'Poonam Demo', 'F'),
+            ('Gaurav Demo', 'Sudhir Demo', 'Rani Demo', 'M'),
             ('Aman Demo', 'Manoj Demo', 'Usha Demo', 'M'),
             ('Ritu Demo', 'Ashok Demo', 'Mamta Demo', 'F'),
             ('Saurabh Demo', 'Pramod Demo', 'Shobha Demo', 'M'),
             ('Komal Demo', 'Harish Demo', 'Babita Demo', 'F'),
+            ('Tarun Demo', 'Chandan Demo', 'Radha Demo', 'M'),
             ('Nikhil Demo', 'Birendra Demo', 'Kiran Demo', 'M'),
             ('Pooja Demo', 'Mukesh Demo', 'Renu Demo', 'F'),
             ('Deepak Demo', 'Sanjay Demo', 'Sarita Demo', 'M'),
             ('Soni Demo', 'Kamlesh Demo', 'Lakshmi Demo', 'F'),
+            ('Piyush Demo', 'Nitin Demo', 'Kanti Demo', 'M'),
             ('Harsh Demo', 'Rakesh Demo', 'Nitu Demo', 'M'),
             ('Muskan Demo', 'Iqbal Demo', 'Rukhsana Demo', 'F'),
             ('Ravi Demo', 'Dilip Demo', 'Savita Demo', 'M'),
             ('Khushi Demo', 'Ajay Demo', 'Priyanka Demo', 'F'),
+            ('Ayush Demo', 'Girish Demo', 'Mala Demo', 'M'),
             ('Manish Demo', 'Umesh Demo', 'Kalyani Demo', 'M'),
             ('Shreya Demo', 'Pankaj Demo', 'Asha Demo', 'F'),
             ('Kunal Demo', 'Arvind Demo', 'Manju Demo', 'M'),
             ('Nandini Demo', 'Subhash Demo', 'Suman Demo', 'F'),
+            ('Ritik Demo', 'Lalit Demo', 'Shilpa Demo', 'M'),
+            ('Sahil Demo', 'Jitendra Demo', 'Meera Demo', 'M'),
+            ('Aarti Demo', 'Babu Demo', 'Gita Demo', 'F'),
+            ('Sumit Demo', 'Vimal Demo', 'Ragini Demo', 'M'),
+            ('Payal Demo', 'Mohan Demo', 'Pushpa Demo', 'F'),
+            ('Ankit Demo', 'Ranjit Demo', 'Sudha Demo', 'M'),
+            ('Divya Demo', 'Harendra Demo', 'Kusum Demo', 'F'),
+            ('Rahul Demo', 'Satish Demo', 'Indu Demo', 'M'),
+            ('Swati Demo', 'Raghav Demo', 'Veena Demo', 'F'),
+            ('Pankaj Demo', 'Shekhar Demo', 'Madhu Demo', 'M'),
+            ('Tanu Demo', 'Devendra Demo', 'Nirmala Demo', 'F'),
         ]
         students = []
         idx = 0
         for cls in classes:
-            for roll in range(1, 4):
+            for roll in range(1, 6):
                 full_name, father, mother, gender = fictional_students[idx]
                 idx += 1
                 adm_no = f'DEMO-2026-{idx:03d}'
-                student, _ = Student.objects.get_or_create(
-                    admission_number=adm_no,
-                    defaults={
-                        'roll_number': roll,
-                        'full_name': full_name,
-                        'father_name': father,
-                        'mother_name': mother,
-                        'gender': gender,
-                        'date_of_birth': date(2020 - cls.number, (idx % 12) + 1, (idx % 25) + 1),
-                        'school_class': cls,
-                        'phone': f'900000{idx:04d}',
-                        'address': 'Demo Tola, Village Mangalpur Gudaria',
-                        'academic_year': profile.current_academic_year,
-                        'status': Student.Status.ACTIVE,
-                    },
-                )
+                student = Student.objects.filter(admission_number=adm_no).first()
+                if student is None:
+                    used_rolls = set(
+                        Student.objects.filter(
+                            school_class=cls,
+                            academic_year=profile.current_academic_year,
+                            is_active=True,
+                        ).values_list('roll_number', flat=True)
+                    )
+                    free_roll = roll
+                    while free_roll in used_rolls:
+                        free_roll += 1
+                    student = Student.objects.create(
+                        admission_number=adm_no,
+                        roll_number=free_roll,
+                        full_name=full_name,
+                        father_name=father,
+                        mother_name=mother,
+                        gender=gender,
+                        date_of_birth=date(2020 - cls.number, (idx % 12) + 1, (idx % 25) + 1),
+                        school_class=cls,
+                        phone=f'900000{idx:04d}',
+                        address='Demo Tola, Village Mangalpur Gudaria',
+                        academic_year=profile.current_academic_year,
+                        status=Student.Status.ACTIVE,
+                    )
                 students.append(student)
 
         # 4. 15 Fictional Teachers & Class Assignments
@@ -167,20 +224,31 @@ class Command(BaseCommand):
             teacher, created = Teacher.objects.get_or_create(employee_code=code, defaults=defaults)
             if created:
                 teacher.assigned_classes.set([class_map[n] for n in cls_nums if n in class_map])
+            elif t_idx == 1 and teacher.user is None and not hasattr(users_map['demo_teacher'], 'teacher_profile'):
+                teacher.user = users_map['demo_teacher']
+                teacher.save(update_fields=['user'])
             teachers.append(teacher)
 
-        # 5. Sample Attendance Records (Today, Classes 1-2)
-        statuses = [AttendanceRecord.Status.PRESENT, AttendanceRecord.Status.PRESENT, AttendanceRecord.Status.ABSENT]
-        for s_idx, student in enumerate(students[:6]):
-            AttendanceRecord.objects.get_or_create(
-                student=student,
-                date=today,
-                defaults={
-                    'school_class': student.school_class,
-                    'status': statuses[s_idx % 3],
-                    'marked_by': users_map['demo_teacher'],
-                },
-            )
+        # 5. Sample Attendance Records (Today & previous 2 days across Classes 1-8)
+        statuses = [
+            AttendanceRecord.Status.PRESENT,
+            AttendanceRecord.Status.PRESENT,
+            AttendanceRecord.Status.PRESENT,
+            AttendanceRecord.Status.ABSENT,
+            AttendanceRecord.Status.LEAVE,
+        ]
+        for day_offset in range(3):
+            att_date = today - timedelta(days=day_offset)
+            for s_idx, student in enumerate(students):
+                AttendanceRecord.objects.get_or_create(
+                    student=student,
+                    date=att_date,
+                    defaults={
+                        'school_class': student.school_class,
+                        'status': statuses[(s_idx + day_offset) % len(statuses)],
+                        'marked_by': users_map['demo_teacher'],
+                    },
+                )
 
         # 6. Sample Fee Structures (Classes 1-8)
         for cls in classes:
@@ -192,26 +260,50 @@ class Command(BaseCommand):
                 },
             )
 
-        # 7. Sample Fee Payments (first 3 students paid, remaining students stay pending)
+        # 7. Sample Fee Payments across Classes (leaving remaining students with pending dues)
         sample_payments = [
             ('DEMO-REC-0001', students[0], FeePayment.FeeType.ADMISSION, None, Decimal('1200.00')),
             ('DEMO-REC-0002', students[0], FeePayment.FeeType.MONTHLY, today.month, Decimal('500.00')),
             ('DEMO-REC-0003', students[1], FeePayment.FeeType.MONTHLY, today.month, Decimal('500.00')),
+            ('DEMO-REC-0004', students[5], FeePayment.FeeType.ADMISSION, None, Decimal('1300.00')),
+            ('DEMO-REC-0005', students[5], FeePayment.FeeType.MONTHLY, today.month, Decimal('550.00')),
+            ('DEMO-REC-0006', students[10], FeePayment.FeeType.MONTHLY, today.month, Decimal('600.00')),
+            ('DEMO-REC-0007', students[15], FeePayment.FeeType.MONTHLY, today.month, Decimal('650.00')),
+            ('DEMO-REC-0008', students[20], FeePayment.FeeType.ADMISSION, None, Decimal('1600.00')),
+            ('DEMO-REC-0009', students[25], FeePayment.FeeType.MONTHLY, today.month, Decimal('750.00')),
+            ('DEMO-REC-0010', students[35], FeePayment.FeeType.MONTHLY, today.month, Decimal('850.00')),
+            ('DEMO-REC-0004', students[5], FeePayment.FeeType.ADMISSION, None, Decimal('1300.00')),
+            ('DEMO-REC-0005', students[5], FeePayment.FeeType.MONTHLY, today.month, Decimal('550.00')),
+            ('DEMO-REC-0006', students[10], FeePayment.FeeType.MONTHLY, today.month, Decimal('600.00')),
+            ('DEMO-REC-0007', students[15], FeePayment.FeeType.MONTHLY, today.month, Decimal('650.00')),
+            ('DEMO-REC-0008', students[20], FeePayment.FeeType.ADMISSION, None, Decimal('1600.00')),
+            ('DEMO-REC-0009', students[25], FeePayment.FeeType.MONTHLY, today.month, Decimal('750.00')),
+            ('DEMO-REC-0010', students[35], FeePayment.FeeType.MONTHLY, today.month, Decimal('850.00')),
         ]
         for rec_no, stu, f_type, b_month, amt in sample_payments:
-            FeePayment.objects.get_or_create(
+            if FeePayment.objects.filter(receipt_number=rec_no).exists():
+                continue
+            if (
+                f_type == FeePayment.FeeType.MONTHLY
+                and FeePayment.objects.filter(
+                    student=stu,
+                    fee_type=FeePayment.FeeType.MONTHLY,
+                    billing_month=b_month,
+                    billing_year=today.year,
+                ).exists()
+            ):
+                continue
+            FeePayment.objects.create(
                 receipt_number=rec_no,
-                defaults={
-                    'student': stu,
-                    'fee_type': f_type,
-                    'billing_month': b_month,
-                    'billing_year': today.year,
-                    'academic_year': profile.current_academic_year,
-                    'amount_paid': amt,
-                    'payment_mode': FeePayment.PaymentMode.CASH,
-                    'payment_date': today,
-                    'collected_by': users_map['demo_office'],
-                },
+                student=stu,
+                fee_type=f_type,
+                billing_month=b_month,
+                billing_year=today.year,
+                academic_year=profile.current_academic_year,
+                amount_paid=amt,
+                payment_mode=FeePayment.PaymentMode.CASH,
+                payment_date=today,
+                collected_by=users_map['demo_office'],
             )
 
         # 8. 4 Examinations, Subjects & Sample Marks
@@ -242,17 +334,19 @@ class Command(BaseCommand):
             )
 
         exam1 = Exam.objects.get(exam_number=1, academic_year=profile.current_academic_year)
-        for s_idx, stu in enumerate(students[:6]):
-            for sub_idx, subj in enumerate(subjects):
-                ExamMark.objects.get_or_create(
-                    exam=exam1,
-                    student=stu,
-                    subject=subj,
-                    defaults={
-                        'marks_obtained': Decimal(60 + ((s_idx * 7 + sub_idx * 5) % 36)),
-                        'entered_by': users_map['demo_teacher'],
-                    },
-                )
+        exam2 = Exam.objects.get(exam_number=2, academic_year=profile.current_academic_year)
+        for ex_idx, ex in enumerate((exam1, exam2)):
+            for s_idx, stu in enumerate(students[:12]):
+                for sub_idx, subj in enumerate(subjects):
+                    ExamMark.objects.get_or_create(
+                        exam=ex,
+                        student=stu,
+                        subject=subj,
+                        defaults={
+                            'marks_obtained': Decimal(58 + ((s_idx * 7 + sub_idx * 5 + ex_idx * 4) % 38)),
+                            'entered_by': users_map['demo_teacher'],
+                        },
+                    )
 
         # 9. Sample Timetable (Mon-Sat, Periods 1-6)
         period_times = [
@@ -278,39 +372,141 @@ class Command(BaseCommand):
                         },
                     )
 
-        # 10. Sample School Notices
-        for title, title_hi, cat, content, pinned in [
+        # 10. Sample Bilingual School Notices
+        demo_notices = [
             (
-                'Admissions Open for Classes 1 to 8',
-                'कक्षा 1 से 8 में प्रवेश प्रारंभ',
+                'Admissions Open for Classes 1 to 8 (Demo)',
+                'कक्षा 1 से 8 में प्रवेश प्रारंभ (डेमो)',
                 Notice.Category.ADMISSION,
-                'Parents may visit the school office or submit an online inquiry.',
+                'Parents may visit the school office between 8:00 AM and 2:00 PM or submit an online admission inquiry.',
+                'अभिभावक सुबह 8:00 से दोपहर 2:00 बजे तक कार्यालय में संपर्क कर सकते हैं या ऑनलाइन पूछताछ फॉर्म भर सकते हैं।',
                 True,
             ),
             (
-                'First Unit Test Schedule Published',
-                'प्रथम इकाई परीक्षा समय-सारणी जारी',
+                'First Unit Test Schedule Published (Demo)',
+                'प्रथम इकाई परीक्षा समय-सारणी जारी (डेमो)',
                 Notice.Category.EXAM,
-                'All students must check their class timetable and prepare accordingly.',
+                'All students in Classes 1 to 8 should check their class timetable and prepare for the upcoming First Unit Test.',
+                'कक्षा 1 से 8 के सभी छात्र अपनी समय-सारणी देखें और आगामी प्रथम इकाई परीक्षा की तैयारी करें।',
                 False,
             ),
             (
-                'Parent-Teacher Meeting Notice',
-                'अभिभावक-शिक्षक बैठक सूचना',
+                'Parent-Teacher Meeting Notice (Demo)',
+                'अभिभावक-शिक्षक बैठक सूचना (डेमो)',
                 Notice.Category.GENERAL,
-                'Parents are invited to review attendance and academic progress.',
+                'Parents are invited on Saturday at 10:30 AM to review student attendance and academic progress.',
+                'छात्रों की उपस्थिति एवं शैक्षणिक प्रगति की समीक्षा हेतु शनिवार सुबह 10:30 बजे अभिभावक बैठक आयोजित है।',
                 False,
             ),
-        ]:
+            (
+                'Annual Sports & Morning Assembly Week (Demo)',
+                'वार्षिक खेलकूद एवं प्रार्थना सभा सप्ताह (डेमो)',
+                Notice.Category.EVENT,
+                'Outdoor games, relay activities, and student participation programs will be held this week.',
+                'इस सप्ताह विद्यालय परिसर में खेलकूद एवं छात्र गतिविधियों का आयोजन किया जाएगा।',
+                False,
+            ),
+        ]
+        for title, title_hi, cat, content, content_hi, pinned in demo_notices:
             Notice.objects.get_or_create(
                 title=title,
                 defaults={
                     'title_hi': title_hi,
                     'category': cat,
                     'content': content,
+                    'content_hi': content_hi,
                     'published_date': today,
                     'is_pinned': pinned,
                     'is_published': True,
+                    'created_by': users_map['demo_director'],
+                },
+            )
+
+        # 11. Demo Photo Gallery Items (stamped DEMO photos hosted reliably via static/)
+        demo_gallery = [
+            (
+                'Morning Assembly & Prize Ceremony (Demo)',
+                'प्रार्थना सभा एवं पुरस्कार वितरण (डेमो)',
+                GalleryItem.Category.EVENTS,
+                'images/website/demo/demo-events.jpg',
+                'Demo photograph: Morning assembly and school ceremony.',
+            ),
+            (
+                'Classroom Teaching Session (Demo)',
+                'कक्षा शिक्षण सत्र (डेमो)',
+                GalleryItem.Category.CLASSROOM,
+                'images/website/demo/demo-classroom.jpg',
+                'Demo photograph: Teacher guiding students in class.',
+            ),
+            (
+                'Outdoor Playground & Sports (Demo)',
+                'खेल मैदान एवं खेलकूद (डेमो)',
+                GalleryItem.Category.SPORTS,
+                'images/website/demo/demo-sports.jpg',
+                'Demo photograph: Students participating in outdoor games.',
+            ),
+            (
+                'School Reading & Library Corner (Demo)',
+                'पुस्तकालय एवं पठन कक्ष (डेमो)',
+                GalleryItem.Category.CAMPUS,
+                'images/website/demo/demo-library.jpg',
+                'Demo photograph: Students reading books and maps in reading corner.',
+            ),
+            (
+                'Primary Class Group Learning (Demo)',
+                'प्राथमिक कक्षा समूह अध्ययन (डेमो)',
+                GalleryItem.Category.CLASSROOM,
+                'images/website/demo/demo-learning.jpg',
+                'Demo photograph: Interactive group learning session.',
+            ),
+            (
+                'Student Study & Reading Hall (Demo)',
+                'छात्र अध्ययन कक्ष (डेमो)',
+                GalleryItem.Category.OTHER,
+                'images/website/demo/demo-reading.jpg',
+                'Demo photograph: Study hall and reading desks.',
+            ),
+            (
+                'Clean Classroom Seating (Demo)',
+                'सुव्यवस्थित कक्षा कक्ष (डेमो)',
+                GalleryItem.Category.CLASSROOM,
+                'images/website/demo/demo-desks.jpg',
+                'Demo photograph: Classroom desks and chalkboard setup.',
+            ),
+            (
+                'School Building & Courtyard (Demo)',
+                'विद्यालय परिसर एवं भवन (डेमो)',
+                GalleryItem.Category.CAMPUS,
+                'images/website/demo/demo-campus.jpg',
+                'Demo photograph: Campus exterior placeholder view.',
+            ),
+        ]
+        for g_title, g_hi, g_cat, g_static, g_caption in demo_gallery:
+            GalleryItem.objects.get_or_create(
+                title=g_title,
+                defaults={
+                    'title_hi': g_hi,
+                    'category': g_cat,
+                    'static_image': g_static,
+                    'caption': g_caption,
+                    'is_published': True,
+                    'created_by': users_map['demo_director'],
+                },
+            )
+
+        # 12. Sample Admission Inquiries (fictional demo entries for Website CMS preview)
+        for stu_name, par_name, phone, cls_num, msg in [
+            ('Aryan Kumar (Demo)', 'Rajesh Kumar (Demo)', '9000011111', 1, 'Demo inquiry: Seeking admission for Class 1.'),
+            ('Khushi Kumari (Demo)', 'Sunil Prasad (Demo)', '9000022222', 4, 'Demo inquiry: Want monthly fee and book details for Class 4.'),
+        ]:
+            AdmissionInquiry.objects.get_or_create(
+                student_name=stu_name,
+                parent_name=par_name,
+                defaults={
+                    'phone': phone,
+                    'target_class': class_map.get(cls_num),
+                    'message': msg,
+                    'is_resolved': False,
                 },
             )
 

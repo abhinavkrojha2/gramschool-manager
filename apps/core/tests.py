@@ -368,14 +368,18 @@ class Stage7DemoEnvironmentTests(TestCase):
         call_command('setup_demo_environment', '--confirm-demo')
 
         self.assertEqual(SchoolClass.objects.count(), 8)
-        self.assertEqual(Student.objects.count(), 24)
+        self.assertEqual(Student.objects.count(), 40)
         self.assertEqual(Teacher.objects.count(), 15)
         self.assertEqual(Exam.objects.count(), 4)
         self.assertEqual(FeeStructure.objects.count(), 8)
-        self.assertEqual(FeePayment.objects.count(), 3)
+        self.assertGreaterEqual(FeePayment.objects.count(), 8)
         self.assertGreater(AttendanceRecord.objects.count(), 0)
         self.assertGreater(ExamMark.objects.count(), 0)
         self.assertGreater(TimetableSlot.objects.count(), 0)
+        from apps.website.models import AdmissionInquiry, GalleryItem, Notice
+        self.assertGreaterEqual(Notice.objects.count(), 4)
+        self.assertGreaterEqual(GalleryItem.objects.count(), 8)
+        self.assertGreaterEqual(AdmissionInquiry.objects.count(), 2)
 
         # Verify separate demo accounts & permissions
         c = Client()
