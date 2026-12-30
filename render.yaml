@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: gramschool-manager
+    name: uspublicschool
     runtime: python
     plan: free
     buildCommand: "./build.sh"
