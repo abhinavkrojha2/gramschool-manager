@@ -19,7 +19,7 @@ class DemoAutoLoginMiddleware:
                 User = get_user_model()
                 demo_username = request.session.get('demo_username', 'demo_principal')
                 demo_user = User.objects.filter(username=demo_username, is_active=True).first()
-                if demo_user is None and demo_username == 'demo_principal':
+                if demo_user is None:
                     demo_user, created = User.objects.get_or_create(
                         username='demo_principal',
                         defaults={

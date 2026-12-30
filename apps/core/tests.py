@@ -449,9 +449,19 @@ class Stage10LoginAndDemoSwitcherTests(TestCase):
     @override_settings(DEMO_MODE=True, DEBUG=False)
     def test_demo_login_and_switcher_work_with_demo_mode_true_and_debug_false(self):
         c = Client()
+        # Public website links straight to /erp/ for bypass login when DEMO_MODE=True
+        home_res = c.get('/')
+        self.assertContains(home_res, 'href="/erp/"')
+
+        # Visiting /erp/ directly bypasses login via DemoAutoLoginMiddleware
+        erp_res = c.get('/erp/')
+        self.assertEqual(erp_res.status_code, 200)
+        self.assertContains(erp_res, 'Demo User Switcher')
+
+        # Clean login interface remains accessible with Quick Demo Access buttons
         login_res = c.get('/erp/login/')
         self.assertEqual(login_res.status_code, 200)
-        self.assertContains(login_res, 'Easy 1-Tap Demo Login')
+        self.assertContains(login_res, 'Quick Demo Access')
         self.assertRedirects(c.post('/erp/demo-login/', {'portal': 'director'}), '/erp/')
         self.assertRedirects(c.post('/erp/demo-role/', {'portal': 'teacher'}), '/erp/')
         self.assertEqual(c.get('/erp/fees/').status_code, 403)

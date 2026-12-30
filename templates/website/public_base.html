@@ -50,7 +50,7 @@
                 </a>
             </div>
 
-            <a href="{% url 'core:login' %}" class="btn usps-btn-primary btn-sm d-inline-flex d-lg-none usps-erp-mobile" aria-label="Staff ERP Login">
+            <a href="{% if demo_mode %}{% url 'core:dashboard' %}{% else %}{% url 'core:login' %}{% endif %}" class="btn usps-btn-primary btn-sm d-inline-flex d-lg-none usps-erp-mobile" aria-label="Staff ERP Login">
                 <i class="bi bi-shield-lock me-1"></i><span>{% if ui_lang == 'hi' %}लॉगिन{% else %}ERP{% endif %}</span>
             </a>
 
@@ -113,7 +113,7 @@
                 <a href="{% url 'website:contact' %}" class="btn btn-outline-primary btn-sm px-3 fw-semibold">
                     {% if ui_lang == 'hi' %}प्रवेश पूछताछ{% else %}Admissions{% endif %}
                 </a>
-                <a href="{% url 'core:login' %}" class="btn usps-btn-primary btn-sm px-3">
+                <a href="{% if demo_mode %}{% url 'core:dashboard' %}{% else %}{% url 'core:login' %}{% endif %}" class="btn usps-btn-primary btn-sm px-3">
                     <i class="bi bi-shield-lock me-1"></i>
                     {% if ui_lang == 'hi' %}ERP लॉगिन{% else %}ERP Login{% endif %}
                 </a>
@@ -169,7 +169,7 @@
                 <ul class="list-unstyled small d-flex flex-column gap-1 mb-0">
                     <li><a href="{% url 'website:contact' %}">{% if ui_lang == 'hi' %}प्रवेश पूछताछ फॉर्म{% else %}Admission Enquiry Form{% endif %}</a></li>
                     <li><a href="{% url 'website:gallery' %}">{% if ui_lang == 'hi' %}विद्यालय गैलरी{% else %}School Gallery{% endif %}</a></li>
-                    <li><a href="{% url 'core:login' %}">{% if ui_lang == 'hi' %}स्टाफ ERP लॉगिन{% else %}Staff ERP Login{% endif %}</a></li>
+                    <li><a href="{% if demo_mode %}{% url 'core:dashboard' %}{% else %}{% url 'core:login' %}{% endif %}">{% if ui_lang == 'hi' %}स्टाफ ERP लॉगिन{% else %}Staff ERP Login{% endif %}</a></li>
                 </ul>
             </div>
         </div>
