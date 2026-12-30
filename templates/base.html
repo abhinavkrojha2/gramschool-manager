@@ -237,6 +237,12 @@
         {% endif %}
         &bull;
         {{ school_profile.address|default:"Village Mangalpur Gudaria, Block Nautan, West Champaran, Bihar - 845438" }}
+        &bull;
+        {% if ui_lang == 'hi' %}
+            डेवलपर: <strong>अभिनव कुमार ओझा (Abhinav Kumar Ojha)</strong>
+        {% else %}
+            Developed by <strong>Abhinav Kumar Ojha</strong>
+        {% endif %}
     </div>
 </footer>
 

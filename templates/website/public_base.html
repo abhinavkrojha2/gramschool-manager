@@ -3,7 +3,8 @@
 <html lang="{{ ui_lang|default:'en' }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0A2540">
     <title>{% block title %}U S Public School{% endblock %} — Village Mangalpur Gudaria, Bihar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,17 +18,17 @@
 
 <nav class="navbar navbar-expand-lg usps-navbar sticky-top py-2">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'website:home' %}">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold me-2" style="min-width: 0; max-width: calc(100% - 62px);" href="{% url 'website:home' %}">
             {% if school_profile and school_profile.logo %}
                 <img src="{{ school_profile.logo.url }}" alt="U S Public School Logo" class="usps-logo">
             {% else %}
                 <img src="{% static 'images/school-logo-placeholder.svg' %}" alt="U S Public School Logo" class="usps-logo">
             {% endif %}
-            <div>
-                <div class="lh-sm" style="color: #0A2540;">
+            <div class="usps-brand-text">
+                <div class="lh-sm usps-brand-title text-truncate" style="color: #0A2540;">
                     {% if ui_lang == 'hi' %}यू एस पब्लिक स्कूल{% else %}U S Public School{% endif %}
                 </div>
-                <small class="fw-normal text-muted d-block" style="font-size: 0.72rem;">
+                <small class="fw-normal text-muted d-block text-truncate" style="font-size: 0.72rem;">
                     Nautan, West Champaran (845438)
                 </small>
             </div>
@@ -77,7 +78,7 @@
                 </li>
             </ul>
 
-            <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-2 mt-lg-0">
                 <div class="btn-group btn-group-sm" role="group" aria-label="Language switch">
                     <a href="{% url 'core:switch_language' 'en' %}?next={{ request.path }}"
                        class="btn {% if ui_lang != 'hi' %}btn-primary fw-bold{% else %}btn-outline-primary{% endif %}">
@@ -151,8 +152,17 @@
                 </ul>
             </div>
         </div>
-        <div class="border-top border-secondary pt-3 text-center small opacity-75">
-            &copy; {% now "Y" %} U S Public School, Village Mangalpur Gudaria, West Champaran, Bihar – 845438.
+        <div class="border-top border-secondary pt-3 text-center small opacity-75 d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div>
+                &copy; {% now "Y" %} U S Public School, Village Mangalpur Gudaria, West Champaran, Bihar – 845438.
+            </div>
+            <div>
+                {% if ui_lang == 'hi' %}
+                    वेबसाइट डेवलपर: <strong class="text-white">अभिनव कुमार ओझा (Abhinav Kumar Ojha)</strong>
+                {% else %}
+                    Developed by <strong class="text-white">Abhinav Kumar Ojha</strong>
+                {% endif %}
+            </div>
         </div>
     </div>
 </footer>

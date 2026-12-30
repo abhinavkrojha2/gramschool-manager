@@ -19,7 +19,7 @@
                 <p class="fs-5 opacity-90 mb-4" style="max-width: 620px;">
                     {% if ui_lang == 'hi' %}{{ ws.hero_subtitle_hi }}{% else %}{{ ws.hero_subtitle }}{% endif %}
                 </p>
-                <div class="d-flex flex-wrap gap-3">
+                <div class="d-flex flex-wrap gap-2 gap-sm-3 usps-hero-actions">
                     <a href="#welcome-section" class="btn btn-light text-primary fw-bold btn-lg px-4">
                         {% if ui_lang == 'hi' %}विद्यालय जानें{% else %}Explore Our School{% endif %}
                     </a>
@@ -43,7 +43,7 @@
 <section id="welcome-section" class="py-4 py-md-5">
     <div class="row g-5 align-items-center">
         <div class="col-lg-6">
-            <div class="usps-photo-frame shadow-sm" style="height: 360px;">
+            <div class="usps-photo-frame usps-photo-welcome shadow-sm">
                 {% if ws.about_image %}
                     <img src="{{ ws.about_image.url }}" alt="U S Public School" loading="lazy">
                 {% else %}
@@ -76,21 +76,21 @@
 </section>
 
 <!-- F. Verified School Highlights Band -->
-<section class="usps-navy-band rounded-3 p-4 p-md-5 my-4">
-    <div class="row text-center g-4">
-        <div class="col-6 col-md-3 border-end border-secondary">
+<section class="usps-navy-band rounded-3 p-3 p-sm-4 p-md-5 my-4">
+    <div class="row text-center g-3 g-md-4">
+        <div class="col-6 col-md-3 usps-highlight-item">
             <div class="display-6 fw-bold">1 – 8</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}कक्षाएं (एकल सेक्शन){% else %}Classes (No Separate Sections){% endif %}</div>
         </div>
-        <div class="col-6 col-md-3 border-end border-secondary">
+        <div class="col-6 col-md-3 usps-highlight-item">
             <div class="display-6 fw-bold">2</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}हिन्दी एवं अंग्रेजी माध्यम{% else %}Hindi &amp; English Medium{% endif %}</div>
         </div>
-        <div class="col-6 col-md-3 border-end border-secondary">
+        <div class="col-6 col-md-3 usps-highlight-item">
             <div class="display-6 fw-bold">15</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}शिक्षक (~200 छात्र){% else %}Teachers (~200 Students){% endif %}</div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-3 usps-highlight-item">
             <div class="display-6 fw-bold">4</div>
             <div class="small opacity-75">{% if ui_lang == 'hi' %}वार्षिक परीक्षाएं{% else %}Exams per Academic Year{% endif %}</div>
         </div>
@@ -101,7 +101,7 @@
 <section class="py-5 border-bottom">
     <div class="row g-5 align-items-center">
         <div class="col-lg-6 order-lg-2">
-            <div class="usps-photo-frame shadow-sm" style="height: 340px;">
+            <div class="usps-photo-frame usps-photo-academics shadow-sm">
                 <img src="{% static 'images/website/photos/study-reading.jpg' %}" alt="Illustrative study and reading photograph" loading="lazy">
             </div>
             <small class="text-muted d-block mt-2">Illustrative educational photograph (stock image).</small>
@@ -118,7 +118,7 @@
             </p>
             <div class="row g-2 mb-4">
                 {% for cls in classes %}
-                <div class="col-3">
+                <div class="col-6 col-sm-3">
                     <div class="py-2 px-2 bg-light border rounded text-center small fw-semibold" style="color: #0A2540;">
                         {{ cls.name_en }}
                     </div>
@@ -157,13 +157,13 @@
         </div>
         <div class="col-lg-7">
             <div class="row g-3">
-                <div class="col-7">
-                    <div class="usps-photo-frame usps-photo-zoom shadow-sm" style="height: 290px;">
+                <div class="col-12 col-sm-7">
+                    <div class="usps-photo-frame usps-photo-env usps-photo-zoom shadow-sm">
                         <img src="{% static 'images/website/photos/children-learning.jpg' %}" alt="Illustrative children learning photograph" loading="lazy">
                     </div>
                 </div>
-                <div class="col-5">
-                    <div class="usps-photo-frame usps-photo-zoom shadow-sm" style="height: 290px;">
+                <div class="col-12 col-sm-5">
+                    <div class="usps-photo-frame usps-photo-env usps-photo-zoom shadow-sm">
                         <img src="{% static 'images/website/photos/classroom-desks.jpg' %}" alt="Illustrative classroom desks photograph" loading="lazy">
                     </div>
                 </div>
@@ -194,7 +194,7 @@
     <div class="row g-3">
         {% for item in gallery_preview %}
         <div class="col-6 col-md-4">
-            <div class="usps-photo-frame usps-photo-zoom border shadow-sm" style="height: 210px; cursor: pointer;"
+            <div class="usps-photo-frame usps-photo-gallery usps-photo-zoom border shadow-sm" style="cursor: pointer;"
                  data-bs-toggle="modal" data-bs-target="#galleryLightbox"
                  data-img="{% if item.image %}{{ item.image.url }}{% else %}{% static 'images/website/photos/classroom-teaching.jpg' %}{% endif %}"
                  data-title="{{ item.title }}">
@@ -208,28 +208,28 @@
         </div>
         {% empty %}
         <div class="col-6 col-md-3">
-            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+            <div class="usps-photo-frame usps-photo-gallery-placeholder usps-photo-zoom border" style="cursor: pointer;"
                  data-bs-toggle="modal" data-bs-target="#galleryLightbox"
                  data-img="{% static 'images/website/photos/classroom-teaching.jpg' %}" data-title="Classroom Teaching (Illustrative Stock Photo)">
                 <img src="{% static 'images/website/photos/classroom-teaching.jpg' %}" alt="Illustrative classroom photo" loading="lazy">
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+            <div class="usps-photo-frame usps-photo-gallery-placeholder usps-photo-zoom border" style="cursor: pointer;"
                  data-bs-toggle="modal" data-bs-target="#galleryLightbox"
                  data-img="{% static 'images/website/photos/children-learning.jpg' %}" data-title="Primary Learning (Illustrative Stock Photo)">
                 <img src="{% static 'images/website/photos/children-learning.jpg' %}" alt="Illustrative learning photo" loading="lazy">
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+            <div class="usps-photo-frame usps-photo-gallery-placeholder usps-photo-zoom border" style="cursor: pointer;"
                  data-bs-toggle="modal" data-bs-target="#galleryLightbox"
                  data-img="{% static 'images/website/photos/study-reading.jpg' %}" data-title="Reading &amp; Study (Illustrative Stock Photo)">
                 <img src="{% static 'images/website/photos/study-reading.jpg' %}" alt="Illustrative reading photo" loading="lazy">
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="usps-photo-frame usps-photo-zoom border" style="height: 190px; cursor: pointer;"
+            <div class="usps-photo-frame usps-photo-gallery-placeholder usps-photo-zoom border" style="cursor: pointer;"
                  data-bs-toggle="modal" data-bs-target="#galleryLightbox"
                  data-img="{% static 'images/website/photos/classroom-desks.jpg' %}" data-title="Classroom Space (Illustrative Stock Photo)">
                 <img src="{% static 'images/website/photos/classroom-desks.jpg' %}" alt="Illustrative classroom space" loading="lazy">

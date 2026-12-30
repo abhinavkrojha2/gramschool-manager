@@ -60,6 +60,7 @@ class PublicWebsiteTests(TestCase):
             self.assertEqual(res.status_code, 200, f'Failed on {path}')
             self.assertNotContains(res, 'GramSchool Manager')
             self.assertContains(res, '/erp/login/')
+            self.assertContains(res, 'Abhinav Kumar Ojha')
             self.assertNotContains(res, 'SecretPrivateStudent')
             self.assertNotContains(res, 'USPS-REC-PRIV-999')
 

@@ -11,7 +11,21 @@
 
 html,
 body {
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+img,
+svg,
+video {
+    max-width: 100%;
+    height: auto;
 }
 
 body {
@@ -19,6 +33,25 @@ body {
     color: var(--usps-text);
     font-family: "Plus Jakarta Sans", "Segoe UI", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
     line-height: 1.65;
+    overflow-wrap: break-word;
+}
+
+.usps-brand-text {
+    min-width: 0;
+}
+
+.usps-brand-title {
+    font-size: 1.05rem;
+}
+
+@media (max-width: 400px) {
+    .usps-brand-title {
+        font-size: 0.94rem;
+    }
+    .usps-logo {
+        width: 38px;
+        height: 38px;
+    }
 }
 
 /* Header & Navigation */
@@ -168,13 +201,92 @@ body {
     object-fit: contain;
     border-radius: 50%;
     border: 1px solid var(--usps-border);
+    flex-shrink: 0;
 }
 
-@media (max-width: 767px) {
+/* Responsive Photo Heights */
+.usps-photo-welcome {
+    height: 360px;
+}
+
+.usps-photo-academics {
+    height: 340px;
+}
+
+.usps-photo-env {
+    height: 290px;
+}
+
+.usps-photo-gallery {
+    height: 210px;
+}
+
+.usps-photo-gallery-placeholder {
+    height: 190px;
+}
+
+/* School Highlights Responsive Borders */
+.usps-highlight-item {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+@media (min-width: 768px) {
+    .usps-highlight-item:not(:last-child) {
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .usps-highlight-item:nth-child(odd) {
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .usps-highlight-item:nth-child(-n+2) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 1rem;
+    }
+
     .usps-hero-banner {
-        min-height: 420px;
+        min-height: 390px;
     }
     .usps-hero-overlay {
-        background: rgba(10, 37, 64, 0.82);
+        background: rgba(10, 37, 64, 0.84);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .usps-hero-banner {
+        min-height: 350px;
+    }
+    .usps-hero-banner h1.display-4 {
+        font-size: 1.75rem;
+        line-height: 1.25;
+    }
+    .usps-hero-banner .fs-5 {
+        font-size: 1rem !important;
+    }
+    .usps-hero-actions .btn {
+        width: 100%;
+    }
+    .usps-photo-welcome,
+    .usps-photo-academics {
+        height: 230px;
+    }
+    .usps-photo-env {
+        height: 220px;
+    }
+    .usps-photo-gallery,
+    .usps-photo-gallery-placeholder {
+        height: 155px;
+    }
+    .usps-nav-link {
+        padding: 0.65rem 0.75rem !important;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+    .form-control,
+    .form-select {
+        min-height: 44px;
+        font-size: 16px; /* Prevents iOS Safari auto-zoom on input focus */
     }
 }
