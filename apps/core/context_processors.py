@@ -19,5 +19,5 @@ def school_context(request):
         'school_profile': profile,
         'ui_lang': ui_lang,
         'demo_mode': demo_mode,
-        'demo_switcher_enabled': demo_mode and getattr(settings, 'DEBUG', False),
+        'demo_switcher_enabled': demo_mode,
     }

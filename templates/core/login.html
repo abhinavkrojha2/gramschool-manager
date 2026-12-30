@@ -40,13 +40,75 @@
                 </p>
             </div>
 
+            {% if demo_switcher_enabled %}
+            <div class="mb-4 pb-3 border-bottom">
+                <div class="text-center mb-3">
+                    <div class="fw-bold text-dark">
+                        {% if ui_lang == 'hi' %}आसान डेमो लॉगिन (एक क्लिक में खोलें){% else %}Easy 1-Tap Demo Login{% endif %}
+                    </div>
+                    <div class="small text-muted">
+                        {% if ui_lang == 'hi' %}
+                            बिना पासवर्ड के देखने के लिए नीचे किसी भी बटन पर दबाएं:
+                        {% else %}
+                            Tap any role below to open its portal directly — no password needed:
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <form method="post" action="{% url 'core:demo_login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="portal" value="director">
+                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 64px;">
+                                <i class="bi bi-award-fill fs-5 mb-1"></i>
+                                <span class="fw-bold small">{% if ui_lang == 'hi' %}निदेशक (Director){% else %}Director{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-6">
+                        <form method="post" action="{% url 'core:demo_login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="portal" value="principal">
+                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 64px;">
+                                <i class="bi bi-person-badge-fill fs-5 mb-1"></i>
+                                <span class="fw-bold small">{% if ui_lang == 'hi' %}प्रधानाचार्य (Principal){% else %}Principal{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-6">
+                        <form method="post" action="{% url 'core:demo_login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="portal" value="teacher">
+                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 64px;">
+                                <i class="bi bi-journal-check fs-5 mb-1"></i>
+                                <span class="fw-bold small">{% if ui_lang == 'hi' %}शिक्षक (Teacher){% else %}Teacher{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-6">
+                        <form method="post" action="{% url 'core:demo_login' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="portal" value="office">
+                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 64px;">
+                                <i class="bi bi-cash-coin fs-5 mb-1"></i>
+                                <span class="fw-bold small">{% if ui_lang == 'hi' %}कार्यालय (Office){% else %}Office Staff{% endif %}</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center small text-muted mb-2">
+                {% if ui_lang == 'hi' %}या स्टाफ आईडी और पासवर्ड से लॉगिन करें{% else %}Or sign in with Staff ID &amp; Password{% endif %}
+            </div>
+            {% endif %}
+
             <form method="post" novalidate>
                 {% csrf_token %}
                 <div class="mb-3">
                     <label for="id_username" class="form-label fw-semibold small">
                         {% if ui_lang == 'hi' %}स्टाफ आईडी / उपयोगकर्ता नाम{% else %}Staff ID / Username{% endif %}
                     </label>
-                    <input type="text" name="username" id="id_username" class="form-control form-control-lg" autocomplete="username" required autofocus>
+                    <input type="text" name="username" id="id_username" class="form-control form-control-lg" autocomplete="username" required {% if not demo_switcher_enabled %}autofocus{% endif %}>
                 </div>
 
                 <div class="mb-3">
@@ -71,65 +133,6 @@
                     {% if ui_lang == 'hi' %}साइन इन करें{% else %}Sign In{% endif %}
                 </button>
             </form>
-
-            {% if demo_switcher_enabled %}
-            <div class="mt-4 pt-3 border-top">
-                <div class="text-center mb-3">
-                    <div class="fw-bold text-dark">
-                        {% if ui_lang == 'hi' %}आसान डेमो लॉगिन (एक क्लिक में खोलें){% else %}Easy 1-Tap Demo Login{% endif %}
-                    </div>
-                    <div class="small text-muted">
-                        {% if ui_lang == 'hi' %}
-                            बिना पासवर्ड के देखने के लिए नीचे किसी भी बटन पर दबाएं:
-                        {% else %}
-                            Tap any role below to open its portal directly — no password needed:
-                        {% endif %}
-                    </div>
-                </div>
-                <div class="row g-2">
-                    <div class="col-6">
-                        <form method="post" action="{% url 'core:demo_login' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="portal" value="director">
-                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 62px;">
-                                <i class="bi bi-award-fill fs-5 mb-1"></i>
-                                <span class="fw-bold small">{% if ui_lang == 'hi' %}निदेशक (Director){% else %}Director{% endif %}</span>
-                            </button>
-                        </form>
-                    </div>
-                    <div class="col-6">
-                        <form method="post" action="{% url 'core:demo_login' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="portal" value="principal">
-                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 62px;">
-                                <i class="bi bi-person-badge-fill fs-5 mb-1"></i>
-                                <span class="fw-bold small">{% if ui_lang == 'hi' %}प्रधानाचार्य (Principal){% else %}Principal{% endif %}</span>
-                            </button>
-                        </form>
-                    </div>
-                    <div class="col-6">
-                        <form method="post" action="{% url 'core:demo_login' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="portal" value="teacher">
-                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 62px;">
-                                <i class="bi bi-journal-check fs-5 mb-1"></i>
-                                <span class="fw-bold small">{% if ui_lang == 'hi' %}शिक्षक (Teacher){% else %}Teacher{% endif %}</span>
-                            </button>
-                        </form>
-                    </div>
-                    <div class="col-6">
-                        <form method="post" action="{% url 'core:demo_login' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="portal" value="office">
-                            <button type="submit" class="btn btn-outline-primary w-100 py-2 d-flex flex-column align-items-center justify-content-center" style="min-height: 62px;">
-                                <i class="bi bi-cash-coin fs-5 mb-1"></i>
-                                <span class="fw-bold small">{% if ui_lang == 'hi' %}कार्यालय (Office){% else %}Office Staff{% endif %}</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
 
             <div class="text-center mt-4">
                 <a href="{% url 'website:home' %}" class="small text-decoration-none text-muted">

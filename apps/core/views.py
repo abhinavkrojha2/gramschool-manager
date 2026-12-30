@@ -188,8 +188,8 @@ def switch_language(request, lang):
 
 @require_POST
 def switch_demo_role(request):
-    """Switch active demo user role via CSRF-protected POST (local DEMO_MODE + DEBUG only)."""
-    if not (getattr(settings, 'DEMO_MODE', False) and getattr(settings, 'DEBUG', False)):
+    """Switch active demo user role via CSRF-protected POST (DEMO_MODE=True only)."""
+    if not getattr(settings, 'DEMO_MODE', False):
         raise PermissionDenied('Demo role switching is disabled.')
 
     portal = request.POST.get('portal', '').strip().lower()

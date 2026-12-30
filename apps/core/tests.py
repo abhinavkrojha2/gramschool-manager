@@ -445,3 +445,13 @@ class Stage10LoginAndDemoSwitcherTests(TestCase):
         c.logout()
         c.login(username='real_teacher', password='RealPass!99')
         self.assertEqual(c.post('/erp/demo-role/', {'portal': 'director'}).status_code, 403)
+
+    @override_settings(DEMO_MODE=True, DEBUG=False)
+    def test_demo_login_and_switcher_work_with_demo_mode_true_and_debug_false(self):
+        c = Client()
+        login_res = c.get('/erp/login/')
+        self.assertEqual(login_res.status_code, 200)
+        self.assertContains(login_res, 'Easy 1-Tap Demo Login')
+        self.assertRedirects(c.post('/erp/demo-login/', {'portal': 'director'}), '/erp/')
+        self.assertRedirects(c.post('/erp/demo-role/', {'portal': 'teacher'}), '/erp/')
+        self.assertEqual(c.get('/erp/fees/').status_code, 403)
